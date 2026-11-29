@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revive OnRoad - Booking Page</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f0f2f5;
+    }
+
+    #map {
+      height: 60vh;
+      width: 100%;
+    }
+
+    .garage-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .garage-card {
+      width: 280px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    .garage-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .profile-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: url('https://cdn-icons-png.flaticon.com/512/3135/3135715.png') no-repeat center center;
+      background-size: cover;
+    }
+
+    .rating {
+      color: #f5a623;
+      font-size: 18px;
+    }
+
+    .garage-name {
+      font-weight: bold;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .owner-name {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .garage-info {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .book-btn {
+      margin-top: 12px;
+      padding: 8px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .book-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .leaflet-routing-container {
+      display: none !important;
+    }
+
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .popup {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .popup-content {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .popup-left, .popup-right {
+      flex: 1 1 45%;
+    }
+
+    .popup-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .popup-actions button {
+      padding: 10px 20px;
+      background-color: #4a90e2;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .instruction-popup {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 450px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .instruction-popup h2 {
+      color: #0056b3;
+      margin-bottom: 15px;
+    }
+
+    .instruction-popup ul {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .instruction-popup button {
+      padding: 10px 20px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center; padding: 10px;">Select Nearest Garage</h2>
+  <div id="map"></div>
+  <div class="garage-list" id="garageList"></div>
+
+  <div id="popupOverlay" class="popup-overlay">
+    <div class="popup">
+      <span class="close-btn" onclick="closePopup()">&times;</span>
+      <div class="popup-content">
+        <div class="popup-left">
+          <h3 id="popupGarageName">Garage Name</h3>
+          <p id="popupOwner">Owner: </p>
+          <p id="popupRating">Rating: </p>
+          <p id="popupCost">Cost: </p>
+          <p id="popupDistance">Distance: </p>
+        </div>
+        <div class="popup-right">
+          <h4>About</h4>
+          <p>This garage offers fast and reliable services.</p>
+          <h4>Brands</h4>
+          <p>Hyundai, Tata, Maruti, Yamaha, Hero .....</p>
+          <h4>Services</h4>
+          <p>Engine Check, Tyre Replace, fuel support, car washing, </p>
+        </div>
+      </div>
+      <div class="popup-actions">
+        <button onclick="showInstructionPopup('Quick Service Booking')">Quick Service</button>
+        <button onclick="showInstructionPopup('Schedule a Service')">Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="instructionPopupOverlay" class="popup-overlay">
+    <div class="instruction-popup">
+      <span class="close-btn" onclick="closeInstructionPopup()">&times;</span>
+      <h2 id="instructionHeading">Service Booking</h2>
+      <ul>
+        <li>1. Always do call and confirm after making the appointment</li>
+        <li>2. Please fix the service charge before starting the work</li>
+        <li>3. Service charges may vary based on the work</li>
+      </ul>
+      <button onclick="continueBooking()">Continue Booking</button>
+    </div>
+  </div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+<script src="config.js"></script>
+<script src="intent.js"></script>
+<script src="voice.js"></script>
+<script>
+  let userLat, userLng;
+  let routingControl;
+  let selectedGarage = {};
+  let selectedServiceType = "";
+  let enrichedGarages = [];
+
+  // Hardcoded garages with unique IDs
+  const hardcodedGarages = [
+    { id: "garage1", name: "Speed Garage", owner: "Ravi Kumar", rating: "★★★★☆", lat: 12.2993, lng: 76.6153, cost: 200 },
+    { id: "garage2", name: "Go Mechanic", owner: "Harsha", rating: "★★★☆☆", lat: 12.3069, lng: 76.6153, cost: 250 },
+    { id: "garage3", name: "Tippu's Garage", owner: "Prakash Rao", rating: "★★★★★", lat: 12.2986, lng: 76.6147, cost: 180 }
+  ];
+
+  // Approved garages with generated IDs
+  const approvedGarages = (JSON.parse(localStorage.getItem("pendingGarages")) || [])
+    .filter(g => g.status === "approved" && g.lat && g.lng)
+    .map((g, index) => ({
+      id: `approved_${index}`, // Unique ID for approved garages
+      name: g.garageName,
+      owner: g.ownerName,
+      rating: g.rating || "★★★☆☆",
+      lat: parseFloat(g.lat),
+      lng: parseFloat(g.lng),
+      cost: g.minCharge || 200
+    }));
+
+  // Combined garage list
+  const finalGarages = [...hardcodedGarages, ...approvedGarages];
+
+  // Initialize map
+  const map = L.map('map').setView([0, 0], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Show route from user to garage
+  function showRoute(destLat, destLng) {
+    if (routingControl) {
+      map.removeControl(routingControl);
+    }
+    routingControl = L.Routing.control({
+      waypoints: [
+        L.latLng(userLat, userLng),
+        L.latLng(destLat, destLng)
+      ],
+      routeWhileDragging: false,
+      addWaypoints: false,
+      draggableWaypoints: false,
+      show: false,
+      createMarker: () => null
+    }).addTo(map);
+  }
+
+  // Open garage details popup
+  function openPopup(garage, distance) {
+    selectedGarage = {
+      id: garage.id, // Store garage ID
+      name: garage.name,
+      owner: garage.owner,
+      cost: garage.cost,
+      distance: distance,
+      lat: garage.lat,
+      lng: garage.lng
+    };
+
+    document.getElementById("popupGarageName").innerText = garage.name;
+    document.getElementById("popupOwner").innerText = `Owner: ${garage.owner}`;
+    document.getElementById("popupRating").innerText = `Rating: ${garage.rating}`;
+    document.getElementById("popupCost").innerText = `Cost: ₹${garage.cost}`;
+    document.getElementById("popupDistance").innerText = `Distance: ${distance} km`;
+    document.getElementById("popupOverlay").style.display = "flex";
+  }
+
+  function closePopup() {
+    document.getElementById("popupOverlay").style.display = "none";
+  }
+
+  // Show service type selection popup
+  function showInstructionPopup(serviceType, triggeredByVoice = false) {
+    selectedServiceType = serviceType;
+    closePopup();
+    document.getElementById("instructionHeading").innerText = serviceType;
+    document.getElementById("instructionPopupOverlay").style.display = "flex";
+    
+    // Store booking details with garage ID
+    sessionStorage.setItem("bookingType", serviceType);
+    sessionStorage.setItem("selectedGarage", JSON.stringify({
+      id: selectedGarage.id,
+      name: selectedGarage.name,
+      lat: selectedGarage.lat,
+      lng: selectedGarage.lng,
+      distance: selectedGarage.distance,
+      cost: selectedGarage.cost
+    }));
+
+    // If in voice mode or triggered by voice, read instructions aloud
+    const isVoiceMode = sessionStorage.getItem("voiceMode") === "true" || triggeredByVoice;
+    if (isVoiceMode && window.Voice) {
+      speakInstructionsAndListen();
+    }
+  }
+
+  function closeInstructionPopup() {
+    document.getElementById("instructionPopupOverlay").style.display = "none";
+  }
+
+  // Continue to final booking page
+  function continueBooking() {
+    document.getElementById("instructionPopupOverlay").style.display = "none";
+    const bookingDetails = {
+      garageName: selectedGarage.name,
+      owner: selectedGarage.owner,
+      cost: selectedGarage.cost,
+      distance: selectedGarage.distance,
+      serviceType: selectedServiceType,
+      timestamp: new Date().toISOString()
+    };
+    
+    sessionStorage.setItem("bookingDetails", JSON.stringify(bookingDetails));
+    window.location.href = "revivefinaluserinfo.html";
+  }
+
+  // Render Garages & Markers
+  function renderGaragesAndMap(latitude, longitude) {
+    userLat = latitude;
+    userLng = longitude;
+
+    // Center map on user location
+    map.setView([userLat, userLng], 14);
+
+    // Add user location marker
+    L.marker([userLat, userLng], {
+      icon: L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/64/64113.png',
+        iconSize: [30, 30],
+        iconAnchor: [15, 30]
+      })
+    }).addTo(map).bindPopup("Your Location").openPopup();
+
+    const garageList = document.getElementById("garageList");
+    garageList.innerHTML = "";
+    enrichedGarages = [];
+
+    // Add each garage to map and list
+    finalGarages.forEach((garage, index) => {
+      // Add garage marker to map
+      const marker = L.marker([garage.lat, garage.lng], {
+        icon: L.icon({
+          iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+          iconSize: [30, 30],
+          iconAnchor: [15, 30]
+        })
+      }).addTo(map).bindPopup(garage.name);
+
+      // Calculate distance
+      const distStr = (L.latLng(userLat, userLng).distanceTo([garage.lat, garage.lng]) / 1000).toFixed(2);
+      const numDist = parseFloat(distStr);
+      const starsCount = (garage.rating.match(/★/g) || []).length;
+
+      // Create garage card
+      const card = document.createElement("div");
+      card.className = "garage-card";
+      card.setAttribute("data-garage-id", garage.id);
+      card.addEventListener("click", () => showRoute(garage.lat, garage.lng));
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="profile-img"></div>
+          <div class="rating">${garage.rating}</div>
+        </div>
+        <div class="garage-name">${garage.name}</div>
+        <div class="owner-name">Owner: ${garage.owner}</div>
+        <div class="garage-info">Min Cost: ₹${garage.cost}</div>
+        <div class="garage-info">Distance: ${distStr} km</div>
+      `;
+
+      // Add book button
+      const bookBtn = document.createElement("button");
+      bookBtn.className = "book-btn";
+      bookBtn.innerText = "Book";
+      bookBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPopup(garage, distStr);
+      });
+      card.appendChild(bookBtn);
+
+      garageList.appendChild(card);
+
+      enrichedGarages.push({
+        ...garage,
+        dist: distStr,
+        numDist: numDist,
+        starsCount: starsCount,
+        marker: marker,
+        cardElement: card,
+        index: index
+      });
+    });
+
+    // Initialize Voice Copilot integration
+    initVoiceGarageIntegration();
+  }
+
+  // Get user location and setup map
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      renderGaragesAndMap(position.coords.latitude, position.coords.longitude);
+    },
+    () => {
+      console.warn("Unable to fetch location, falling back to default coordinates.");
+      renderGaragesAndMap(12.2993, 76.6153);
+    }
+  );
+
+  /* ==============================================================
+     VOICE GARAGE DRIVER LAYER
+     ============================================================== */
+
+  function initVoiceGarageIntegration() {
+    if (!window.Voice) return;
+
+    // Register page-level voice handler for the floating mic button
+    Voice.setHandler(handleVoiceCommand);
+
+    // Check if user entered via voice flow (e.g. from reviveservice.html or prior voice action)
+    const cameViaVoice = sessionStorage.getItem("voiceBookingMode") === "true" ||
+                         sessionStorage.getItem("voiceMode") === "true" ||
+                         new URLSearchParams(window.location.search).has("voice");
+
+    if (cameViaVoice) {
+      sessionStorage.setItem("voiceMode", "true");
+      // Wait briefly for map layout to stabilize
+      setTimeout(() => {
+        readGaragesAloud();
+      }, 800);
+    }
+  }
+
+  // 1. Read available garages aloud in user's language
+  async function readGaragesAloud() {
+    if (!window.Voice || enrichedGarages.length === 0) return;
+
+    const lang = Voice.getLang() || "en-IN";
+    let intro = "";
+
+    if (lang === "hi-IN") {
+      intro = `मुझे आपके पास ${enrichedGarages.length} गैरेज मिले हैं। `;
+      const ordinals = ["पहला", "दूसरा", "तीसरा", "चौथा", "पांचवा"];
+      enrichedGarages.forEach((g, i) => {
+        const ord = ordinals[i] || `नंबर ${i + 1}`;
+        intro += `${ord}: ${g.name}, ${g.dist} किलोमीटर दूर, न्यूनतम खर्च ₹${g.cost}, रेटिंग ${g.starsCount} स्टार। `;
+      });
+      intro += "आप कौन सा चुनना चाहेंगे? बोलें सबसे पास, सबसे सस्ता, बेस्ट रेटिंग, या गैरेज का नाम।";
+    } else if (lang === "kn-IN") {
+      intro = `ನಿಮ್ಮ ಹತ್ತಿರ ${enrichedGarages.length} ಗ್ಯಾರೇಜ್‌ಗಳು ಕಂಡುಬಂದಿವೆ. `;
+      const ordinals = ["ಮೊದಲನೆಯದು", "ಎರಡನೆಯದು", "ಮೂರನೆಯದು", "ನಾಲ್ಕನೆಯದು"];
+      enrichedGarages.forEach((g, i) => {
+        const ord = ordinals[i] || `ನಂಬರ್ ${i + 1}`;
+        intro += `${ord}: ${g.name}, ${g.dist} ಕಿಲೋಮೀಟರ್ ದೂರ, ಕನಿಷ್ಠ ವೆಚ್ಚ ₹${g.cost}, ರೇಟಿಂಗ್ ${g.starsCount} ಸ್ಟಾರ್. `;
+      });
+      intro += "ನಿಮಗೆ ಯಾವ ಗ್ಯಾರೇಜ್ ಬೇಕು? ಹತ್ತಿರದ, ಕಡಿಮೆ ಬೆಲೆ, ಉತ್ತಮ ರೇಟಿಂಗ್, ಅಥವಾ ಹೆಸರು ಹೇಳಿ.";
+    } else {
+      // English
+      intro = `I found ${enrichedGarages.length} garages near you. `;
+      enrichedGarages.forEach((g, i) => {
+        intro += `Number ${i + 1}: ${g.name}, ${g.dist} kilometers away, minimum cost ₹${g.cost}, rating ${g.starsCount} stars. `;
+      });
+      intro += "Which one would you like? You can say nearest, cheapest, best rated, or the garage name.";
+    }
+
+    await Voice.say(intro);
+
+    // Listen for selection
+    try {
+      const transcript = await Voice.listen();
+      await handleVoiceCommand(transcript);
+    } catch (e) {
+      console.log("Voice listen idle:", e.message);
+    }
+  }
+
+  // 2. Select garage by voice, highlight on map, draw route, open popup, ask service type
+  async function voiceSelectGarage(garage) {
+    if (!garage) return;
+
+    // Highlight that garage on the map
+    map.setView([garage.lat, garage.lng], 15);
+    if (garage.marker) {
+      garage.marker.openPopup();
+    }
+
+    // Draw route using existing function
+    showRoute(garage.lat, garage.lng);
+
+    // Visual card highlight
+    document.querySelectorAll(".garage-card").forEach(c => {
+      if (c.getAttribute("data-garage-id") === garage.id) {
+        c.style.border = "3px solid #28a745";
+        c.style.boxShadow = "0 0 16px rgba(40, 167, 69, 0.45)";
+        c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        c.style.border = "none";
+        c.style.boxShadow = "0 0 10px rgba(0,0,0,0.1)";
+      }
+    });
+
+    // Open existing popup
+    openPopup(garage, garage.dist);
+
+    // Ask "Quick service or schedule?"
+    const lang = Voice.getLang() || "en-IN";
+    let promptQuestion = "";
+    if (lang === "hi-IN") {
+      promptQuestion = `${garage.name} चुना गया। आपको क्विक सर्विस चाहिए या शेड्यूल करना है?`;
+    } else if (lang === "kn-IN") {
+      promptQuestion = `${garage.name} ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. ಕ್ವಿಕ್ ಸರ್ವೀಸ್ ಅಥವಾ ಶೆಡ್ಯೂಲ್ ಬೇಕೆ?`;
+    } else {
+      promptQuestion = `Selected ${garage.name}. Would you like Quick Service or Schedule?`;
+    }
+
+    await Voice.say(promptQuestion);
+
+    try {
+      const transcript = await Voice.listen();
+      await handleVoiceCommand(transcript);
+    } catch (e) {
+      console.log("Service prompt idle:", e.message);
+    }
+  }
+
+  // 5. Read the 3 service instructions aloud in short form before continuing
+  async function speakInstructionsAndListen() {
+    const lang = Voice.getLang() || "en-IN";
+    let text = "";
+
+    if (lang === "hi-IN") {
+      text = "कृपया ध्यान दें: अपॉइंटमेंट के बाद कॉल करके कन्फर्म करें, काम शुरू होने से पहले चार्ज तय करें, और चार्ज काम के अनुसार बदल सकते हैं। आगे बढ़ने के लिए 'कंटिन्यू' बोलें।";
+    } else if (lang === "kn-IN") {
+      text = "ದಯವಿಟ್ಟು ಗಮನಿಸಿ: ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ನಂತರ ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿ, ಕೆಲಸ ಪ್ರಾರಂಭಿಸುವ ಮುನ್ನ ಶುಲ್ಕ ನಿಗದಿಪಡಿಸಿ, ಮತ್ತು ವೆಚ್ಚ ಬದಲಾಗಬಹುದು. ಮುಂದುವರಿಯಲು 'ಕಂಟಿನ್ಯೂ' ಎಂದು ಹೇಳಿ.";
+    } else {
+      text = "Please note: Always call and confirm after booking, fix service charges before starting work, and charges may vary based on work. Say 'Continue' to confirm.";
+    }
+
+    await Voice.say(text);
+
+    try {
+      const transcript = await Voice.listen();
+      await handleVoiceCommand(transcript);
+    } catch (e) {
+      console.log("Instruction confirmation idle:", e.message);
+    }
+  }
+
+  // Central multilingual command dispatcher
+  async function handleVoiceCommand(rawTranscript) {
+    if (!rawTranscript) return;
+    const text = rawTranscript.toLowerCase().trim();
+    console.log("[Revive Voice Command]", text);
+
+    const isInstructionOpen = document.getElementById("instructionPopupOverlay").style.display === "flex";
+    const isGaragePopupOpen = document.getElementById("popupOverlay").style.display === "flex";
+
+    // --- State 1: Instruction popup is open (Awaiting "Continue") ---
+    if (isInstructionOpen) {
+      if (/continue|confirm|yes|proceed|ok|okay|haan|theek\s*hai|sahi\s*hai|pakka|houdu|sari|maadi|ಖಚಿತಪಡಿಸಿ|ಹೌದು|कंटिन्यू|हाँ|कन्फर्म/i.test(text)) {
+        continueBooking();
+        return;
+      }
+      if (/close|cancel|nahin|beda|ಬೇಡ|रद्द/i.test(text)) {
+        closeInstructionPopup();
+        return;
+      }
+    }
+
+    // --- State 2: Garage Details popup is open (Awaiting "Quick Service" or "Schedule") ---
+    if (isGaragePopupOpen) {
+      if (/quick\s*service|quick|immediate|urgent|emergency|fast|jaldi|turant|ಕ್ವಿಕ್|ತುರ್ತು|ಬೇಗ|क्विक|जल्दी|तुरंत/i.test(text)) {
+        showInstructionPopup('Quick Service Booking', true);
+        return;
+      }
+      if (/schedule|later|tomorrow|kal|baad\s*me|ಶೆಡ್ಯೂಲ್|ನಾಳೆ|ನಂತರ|शेड्यूल|कल|बाद\s*में/i.test(text)) {
+        showInstructionPopup('Schedule a Service', true);
+        return;
+      }
+      if (/close|cancel|nahin|beda|ಬೇಡ/i.test(text)) {
+        closePopup();
+        return;
+      }
+    }
+
+    // --- State 3: Selecting Garage ---
+    // Direct Quick Service / Schedule triggers if garage already selected
+    if (selectedGarage && selectedGarage.name) {
+      if (/quick\s*service|quick|immediate|urgent|jaldi|turant/i.test(text)) {
+        showInstructionPopup('Quick Service Booking', true);
+        return;
+      }
+      if (/schedule|later|tomorrow|kal/i.test(text)) {
+        showInstructionPopup('Schedule a Service', true);
+        return;
+      }
+    }
+
+    // 1. "Nearest"
+    if (/nearest|closest|near\s*by|close\s*by|paas\s*wala|pass\s*wala|hathira|sabse\s*pass|हथिर|ಹತ್ತಿರದ|ಪಾಸ್‌ವಾಲಾ/i.test(text)) {
+      const sortedByDist = [...enrichedGarages].sort((a, b) => a.numDist - b.numDist);
+      if (sortedByDist.length > 0) {
+        await voiceSelectGarage(sortedByDist[0]);
+        return;
+      }
+    }
+
+    // 2. "Cheapest"
+    if (/cheapest|lowest\s*cost|low\s*cost|cheap|sasta|kam\s*cost|kam\s*rate|kadime\s*bele|ಕಡಿಮೆ\s*ಬೆಲೆ|सस्ता|सबसे\s*सस्ता/i.test(text)) {
+      const sortedByCost = [...enrichedGarages].sort((a, b) => a.cost - b.cost);
+      if (sortedByCost.length > 0) {
+        await voiceSelectGarage(sortedByCost[0]);
+        return;
+      }
+    }
+
+    // 3. "Best Rated"
+    if (/best\s*rated|highest\s*rated|top\s*rated|best\s*rating|sabse\s*accha|uttam\s*rating|ಉತ್ತಮ\s*ರೇಟಿಂಗ್|ರೇಟಿಂಗ್|बेस्ट/i.test(text)) {
+      const sortedByRating = [...enrichedGarages].sort((a, b) => b.starsCount - a.starsCount);
+      if (sortedByRating.length > 0) {
+        await voiceSelectGarage(sortedByRating[0]);
+        return;
+      }
+    }
+
+    // 4. "First", "Second", "Third"
+    if (/(first(\s*one)?|^1st$|number\s*one|pehla|पहला|एक\s*नंबर|modalane|ಒಂದನೆಯದು|ಮೊದಲನೆಯದು)/i.test(text)) {
+      if (enrichedGarages.length > 0) {
+        await voiceSelectGarage(enrichedGarages[0]);
+        return;
+      }
+    }
+    if (/(second(\s*one)?|^2nd$|number\s*two|doosra|दूसरा|दो\s*नंबर|eradaneya|ಎರಡನೆಯದು)/i.test(text)) {
+      if (enrichedGarages.length > 1) {
+        await voiceSelectGarage(enrichedGarages[1]);
+        return;
+      }
+    }
+    if (/(third(\s*one)?|^3rd$|number\s*three|teesra|तीसरा|तीन\s*नंबर|moorane|ಮೂರನೆಯದು)/i.test(text)) {
+      if (enrichedGarages.length > 2) {
+        await voiceSelectGarage(enrichedGarages[2]);
+        return;
+      }
+    }
+
+    // 5. Specific Garage Names or "tell me more about ..."
+    for (const g of enrichedGarages) {
+      const cleanName = g.name.toLowerCase();
+      // Match keywords like "speed", "mechanic", "tippu"
+      const nameParts = cleanName.split(/\s+/).filter(p => p.length > 2);
+      const isMatch = nameParts.some(part => text.includes(part)) ||
+                      (text.includes("speed") && cleanName.includes("speed")) ||
+                      (text.includes("mechanic") && cleanName.includes("mechanic")) ||
+                      (text.includes("tippu") && cleanName.includes("tippu")) ||
+                      (text.includes("स्पीड") && cleanName.includes("speed")) ||
+                      (text.includes("ಟಿಪ್ಪು") && cleanName.includes("tippu"));
+
+      if (isMatch) {
+        await voiceSelectGarage(g);
+        return;
+      }
+    }
+
+    // Re-read request if user asked "what garages", "tell me garages", "garages list"
+    if (/garage|list|options|which|batao|galle|ಯಾವ/i.test(text)) {
+      await readGaragesAloud();
+      return;
+    }
+
+    // Clarification if not matched
+    const lang = Voice.getLang() || "en-IN";
+    const clarify = lang === "hi-IN" ?
+      "समझ नहीं आया। कृपया 'सबसे पास', 'सबसे सस्ता', या गैरेज का नाम बोलें।" :
+      (lang === "kn-IN" ?
+        "ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು 'ಹತ್ತಿರದ', 'ಕಡಿಮೆ ಬೆಲೆ', ಅಥವಾ ಹೆಸರು ಹೇಳಿ." :
+        "I didn't quite catch that. Please say nearest, cheapest, or the garage name.");
+    if (window.Voice && Voice.showUnrecognizedHelp) {
+      Voice.showUnrecognizedHelp();
+    }
+    await Voice.say(clarify);
+  }
+</script>
+</body>
+</html>

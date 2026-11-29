@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garage Registration - Documents</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 0;
+      background-color: #c4f1fd;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .document-card {
+      background: #01405d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 650px;
+      color: #fff;
+    }
+
+    .document-card h2 {
+      text-align: center;
+      color: #00d0ff;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #e0f7fa;
+    }
+
+    .form-group input[type="file"] {
+      background-color: transparent;
+      border: none;
+      border-bottom: 2px solid #00d0ff;
+      color: #fff;
+      width: 100%;
+      padding: 8px 0;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .form-group input[type="file"]::-webkit-file-upload-button {
+      background-color: #00aaff;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .note {
+      color: #c2e8ff;
+      font-size: 0.9rem;
+      margin-top: -12px;
+      margin-bottom: 18px;
+    }
+
+    .next-button {
+      background-color: #00aaff;
+      color: #fff;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+      transition: background-color 0.3s ease;
+    }
+
+    .next-button:hover {
+      background-color: #008ecc;
+    }
+  </style>
+</head>
+<body>
+  <div class="document-card">
+    <h2>Upload Required Documents</h2>
+
+    <div class="form-group">
+      <label for="idProof">Owner ID Proof (Aadhaar/PAN/Voter)</label>
+      <input type="file" id="idProof" accept="image/*,.pdf" />
+    </div>
+
+    <div class="form-group">
+      <label for="garagePhoto">Garage Front Photo</label>
+      <input type="file" id="garagePhoto" accept="image/*" />
+    </div>
+
+    <div class="form-group">
+      <label for="insideWorkshop">Inside Workshop Photo</label>
+      <input type="file" id="insideWorkshop" accept="image/*" />
+    </div>
+
+    <div class="form-group">
+      <label for="mechanicCert">Mechanic Certificate / License (if any)</label>
+      <input type="file" id="mechanicCert" accept="image/*,.pdf" />
+    </div>
+
+    <div class="form-group">
+      <label for="gstCert">GST Certificate (optional)</label>
+      <input type="file" id="gstCert" accept="image/*,.pdf" />
+    </div>
+
+    <div class="form-group">
+      <label for="bankPassbook">Bank Passbook / Cancelled Cheque</label>
+      <input type="file" id="bankPassbook" accept="image/*,.pdf" />
+    </div>
+
+    <button class="next-button" onclick="saveAndNext()">Next</button>
+  </div>
+
+  <script>
+    function saveAndNext() {
+      const docs = {
+        idProof: document.getElementById("idProof").value,
+        garagePhoto: document.getElementById("garagePhoto").value,
+        insideWorkshop: document.getElementById("insideWorkshop").value,
+        mechanicCert: document.getElementById("mechanicCert").value,
+        gstCert: document.getElementById("gstCert").value,
+        bankPassbook: document.getElementById("bankPassbook").value
+      };
+      localStorage.setItem("garageDocs", JSON.stringify(docs));
+      window.location.href = "rgarageservice.html"; // page 3
+    }
+  </script>
+</body>
+</html>

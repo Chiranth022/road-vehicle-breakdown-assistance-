@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garage Registrations - Admin</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1c6e6a, #2e9e8c, #63c1a9);
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: #01405d;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+
+    .sidebar a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar a:hover {
+      background-color: #026c94;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .topbar {
+      background-color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #01405d;
+    }
+
+    .table-container {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .table-tools {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .table-tools input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 250px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #01405d;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: white;
+    }
+
+    .status-pending { background: #f39c12; }
+    .status-approved { background: #2ecc71; }
+    .status-rejected { background: #e74c3c; }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      margin-right: 5px;
+    }
+
+    .approve-btn { background-color: #28a745; }
+    .reject-btn { background-color: #dc3545; }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Revive Admin</h2>
+    <a href="radminoverview.html"><i class="fas fa-chart-pie"></i>Overview</a>
+    <a href="radmingarage.html"><i class="fas fa-warehouse"></i> Garage Registrations</a>
+    <a href="radminbookings.html"><i class="fas fa-car"></i> Live Bookings</a>
+    <a href="radmincomplaints.html"><i class="fas fa-exclamation-circle"></i>Complaints</a>
+    <a href="radminreviews.html"><i class="fas fa-star"></i> Feedback & Ratings</a>
+    <a href="radminstat.html"><i class="fas fa-chart-line"></i> Service Statistics</a>
+    <a href="radminlogin.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Garage Registrations</h1>
+      <i class="fas fa-clipboard-list fa-2x" style="color: #01405d;"></i>
+    </div>
+
+    <div class="table-container">
+      <div class="table-tools">
+        <input type="text" id="searchBox" placeholder="Search by garage or owner name..." oninput="filterGarages()">
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Garage Name</th>
+            <th>Owner</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="garageTableBody">
+          <!-- Dynamically injected rows -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+ <script>
+  const tableBody = document.getElementById("garageTableBody");
+
+  // Load all garages from storage
+  let garageList = JSON.parse(localStorage.getItem("pendingGarages")) || [];
+
+  // Load the new registration (if not already added)
+  const basicDetails = JSON.parse(localStorage.getItem("garage_basic_details")) || {};
+  const alreadyExists = garageList.some(g => g.email === basicDetails.email);
+
+  if (basicDetails.garageName && !alreadyExists) {
+    garageList.push({
+      garageName: basicDetails.garageName,
+      ownerName: basicDetails.ownerName,
+      contact: basicDetails.contactNumber,
+      email: basicDetails.email,
+     lat: parseFloat(basicDetails.lat), // ✅ convert to number
+  lng: parseFloat(basicDetails.lng), // ✅ convert to number
+      minCharge: basicDetails.minCharge || 200,
+      rating: "★★★☆☆",
+      status: "pending"
+    });
+
+    localStorage.setItem("pendingGarages", JSON.stringify(garageList));
+  }
+
+  function renderTable(filter = "") {
+    tableBody.innerHTML = "";
+    garageList.forEach((garage, index) => {
+      if (
+        filter &&
+        !garage.garageName?.toLowerCase().includes(filter) &&
+        !garage.ownerName?.toLowerCase().includes(filter)
+      ) return;
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${garage.garageName || "-"}</td>
+        <td>${garage.ownerName || "-"}</td>
+        <td>${garage.contact || "-"}</td>
+        <td>
+          <span class="status-badge ${
+            garage.status === 'approved' ? 'status-approved' :
+            garage.status === 'rejected' ? 'status-rejected' :
+            'status-pending'
+          }">${garage.status.charAt(0).toUpperCase() + garage.status.slice(1)}</span>
+        </td>
+        <td>
+          ${garage.status === 'pending' ? `
+            <button class="action-btn approve-btn" onclick="approveGarage(${index})">Approve</button>
+            <button class="action-btn reject-btn" onclick="rejectGarage(${index})">Reject</button>
+          ` : garage.status === 'approved' ? `
+            <button class="action-btn reject-btn" onclick="rejectGarage(${index})">Reject</button>
+          ` : `
+            <button class="action-btn approve-btn" onclick="approveGarage(${index})">Approve</button>
+          `}
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+  
+
+
+  function approveGarage(index) {
+    garageList[index].status = "approved";
+    localStorage.setItem("pendingGarages", JSON.stringify(garageList));
+    localStorage.setItem("approvedGarageForMap", JSON.stringify(garageList[index])); // optional for partner redirect
+    alert("✅ Garage Approved. Booking card will appear for users.");
+    renderTable(document.getElementById("searchBox").value.trim().toLowerCase());
+  }
+
+  function rejectGarage(index) {
+    garageList[index].status = "rejected";
+    localStorage.setItem("pendingGarages", JSON.stringify(garageList));
+    alert("❌ Garage Rejected.");
+    renderTable(document.getElementById("searchBox").value.trim().toLowerCase());
+  }
+
+  function filterGarages() {
+    const query = document.getElementById("searchBox").value.trim().toLowerCase();
+    renderTable(query);
+  }
+
+  renderTable();
+  
+  console.log("Approved Garages List:", garageList);
+console.log("Loaded Approved Garages:", approvedGarages);
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garage Registration - Services Offered</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 10px;
+      background-color: #c4f1fd;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .services-card {
+      background: #01405d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      max-width: 700px;
+      width: 100%;
+      color: white;
+    }
+
+    .services-card h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #00c3ff;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .checkbox-group label {
+      background-color: #035e81;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      font-size: 1rem;
+      transition: background 0.2s ease;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      accent-color: #00c3ff;
+      transform: scale(1.2);
+    }
+
+    .checkbox-group label:hover {
+      background-color: #05779c;
+    }
+
+    .other-service {
+      margin-top: 15px;
+    }
+
+    .other-service input {
+      width: 100%;
+      padding: 8px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #00c3ff;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .next-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background-color: #00aaff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin-top: 25px;
+    }
+
+    .next-btn:hover {
+      background-color: #008ecc;
+    }
+  </style>
+</head>
+<body>
+  <div class="services-card">
+    <h2>Services Offered</h2>
+
+    <div class="checkbox-group">
+      <label><input type="checkbox" value="Vehicle Repair" /> Vehicle Repair</label>
+      <label><input type="checkbox" value="Tyre Replacement" /> Tyre Replacement</label>
+      <label><input type="checkbox" value="Battery Jumpstart" /> Battery Jumpstart</label>
+      <label><input type="checkbox" value="Fuel Delivery" /> Fuel Delivery</label>
+      <label><input type="checkbox" value="Car Washing" /> Car Washing</label>
+      <label><input type="checkbox" value="Towing" /> Towing</label>
+      <label><input type="checkbox" value="EV Performance Check" /> EV Performance Check</label>
+      <label><input type="checkbox" value="Spare Key Support" /> Spare Key Support</label>
+    </div>
+
+    <div class="other-service">
+      <label for="other">Other Services:</label>
+      <input type="text" id="otherService" placeholder="Enter other service if any..."/>
+    </div>
+
+    <button class="next-btn" onclick="saveServices()">Next</button>
+  </div>
+
+  <script>
+    function saveServices() {
+      const checkboxes = document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked');
+      const selectedServices = Array.from(checkboxes).map(cb => cb.value);
+      const other = document.getElementById('otherService').value;
+
+      if (other.trim()) {
+        selectedServices.push(other.trim());
+      }
+
+      localStorage.setItem("garageServices", JSON.stringify(selectedServices));
+      alert("✅ Services saved successfully!");
+      window.location.href = "rgaragetimings.html"; // Go to next page
+    }
+  </script>
+</body>
+</html>

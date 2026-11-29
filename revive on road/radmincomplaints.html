@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Complaints - Revive OnRoad Admin</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1c6e6a, #2e9e8c, #63c1a9);
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: #01405d;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+
+    .sidebar a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar a:hover {
+      background-color: #026c94;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .topbar {
+      background-color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #01405d;
+    }
+
+    .table-container {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .table-tools {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-tools input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 300px;
+    }
+
+    .toggle-btn {
+      display: flex;
+      gap: 10px;
+    }
+
+    .toggle-btn button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #01405d;
+      color: white;
+      cursor: pointer;
+    }
+
+    .toggle-btn button.active {
+      background-color: #2ecc71;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ccc;
+    }
+
+    th {
+      background-color: #01405d;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: white;
+    }
+
+    .status-pending { background: #f39c12; }
+    .status-resolved { background: #28a745; }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      background-color: #28a745;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Revive Admin</h2>
+    <a href="radminoverview.html"><i class="fas fa-chart-pie"></i>Overview</a>
+    <a href="radmingarage.html"><i class="fas fa-warehouse"></i> Garage Registrations</a>
+    <a href="radminbookings.html"><i class="fas fa-car"></i> Live Bookings</a>
+    <a href="radmincomplaints.html"><i class="fas fa-exclamation-circle"></i> Complaints</a>
+    <a href="radminreviews.html"><i class="fas fa-star"></i> Feedback & Ratings</a>
+    <a href="radminstat.html"><i class="fas fa-chart-line"></i> Service Statistics</a>
+    <a href="radminlogin.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Complaints</h1>
+      <i class="fas fa-comments fa-2x" style="color: #01405d;"></i>
+    </div>
+
+    <div class="table-container">
+      <div class="table-tools">
+        <div class="toggle-btn">
+          <button id="userBtn" class="active">User Complaints</button>
+          <button id="garageBtn">Garage Complaints</button>
+        </div>
+        <input type="text" id="searchBox" placeholder="Search complaints..." />
+      </div>
+
+      <!-- User Complaints Table -->
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Complaint</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Ramesh S</td>
+            <td>Service delay at Urban Garage</td>
+            <td>2025-07-06</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td><button class="action-btn">Mark Resolved</button></td>
+          </tr>
+          <tr>
+            <td>Sneha Patil</td>
+            <td>Incorrect billing on invoice</td>
+            <td>2025-07-05</td>
+            <td><span class="status-badge status-resolved">Resolved</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Deepak R</td>
+            <td>Mechanic was late by 1 hour</td>
+            <td>2025-07-04</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td><button class="action-btn">Mark Resolved</button></td>
+          </tr>
+          <tr>
+            <td>Asha K</td>
+            <td>Spare part not available as promised</td>
+            <td>2025-07-03</td>
+            <td><span class="status-badge status-resolved">Resolved</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Manjunath H</td>
+            <td>Garage charged extra</td>
+            <td>2025-07-02</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td><button class="action-btn">Mark Resolved</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Garage Complaints Table -->
+      <table id="garageTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>Garage</th>
+            <th>Complaint</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SpeedFix Motors</td>
+            <td>Late payment settlement</td>
+            <td>2025-07-06</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td><button class="action-btn">Mark Resolved</button></td>
+          </tr>
+          <tr>
+            <td>AutoPro Garage</td>
+            <td>Unclear service instructions</td>
+            <td>2025-07-04</td>
+            <td><span class="status-badge status-resolved">Resolved</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>FastTrack Garage</td>
+            <td>Low service allocation rate</td>
+            <td>2025-07-03</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td><button class="action-btn">Mark Resolved</button></td>
+          </tr>
+          <tr>
+            <td>HighTech Garage</td>
+            <td>Delayed map update for booking location</td>
+            <td>2025-07-01</td>
+            <td><span class="status-badge status-resolved">Resolved</span></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>QuickFix Center</td>
+            <td>Issues with app login</td>
+            <td>2025-06-30</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td><button class="action-btn">Mark Resolved</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const userBtn = document.getElementById('userBtn');
+    const garageBtn = document.getElementById('garageBtn');
+    const userTable = document.getElementById('userTable');
+    const garageTable = document.getElementById('garageTable');
+    const searchBox = document.getElementById('searchBox');
+
+    userBtn.onclick = () => {
+      userBtn.classList.add('active');
+      garageBtn.classList.remove('active');
+      userTable.style.display = '';
+      garageTable.style.display = 'none';
+    };
+
+    garageBtn.onclick = () => {
+      garageBtn.classList.add('active');
+      userBtn.classList.remove('active');
+      userTable.style.display = 'none';
+      garageTable.style.display = '';
+    };
+
+    searchBox.addEventListener('input', function () {
+      const keyword = this.value.toLowerCase();
+      const activeTable = userTable.style.display !== 'none' ? userTable : garageTable;
+      const rows = activeTable.querySelectorAll('tbody tr');
+
+      rows.forEach(row => {
+        const allText = row.innerText.toLowerCase();
+        row.style.display = allText.includes(keyword) ? '' : 'none';
+      });
+    });
+
+    document.querySelectorAll('.action-btn').forEach(button => {
+      button.addEventListener('click', function () {
+        const row = this.closest('tr');
+        row.cells[3].innerHTML = `<span class="status-badge status-resolved">Resolved</span>`;
+        this.remove();
+      });
+    });
+  </script>
+
+</body>
+</html>

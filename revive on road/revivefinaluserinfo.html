@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Confirm Booking - Revive OnRoad</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #c4f1fd;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .confirmation-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+    }
+
+    .confirmation-card {
+      background: #01405d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      max-width: 800px;
+      width: 100%;
+    }
+
+    .banner {
+      background-color: #dff6fc;
+      color: #007b9e;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .confirmation-card h2 {
+      color: #ffffff;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .info-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .info-block {
+      background-color: #f4f9fb;
+      border-left: 6px solid #00aaff;
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 1.1rem;
+    }
+
+    .info-block strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #0077cc;
+      margin-bottom: 5px;
+    }
+
+    .info-block span {
+      display: block;
+      border-bottom: 2px solid #d2ebf5;
+      padding-bottom: 5px;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .info-block i {
+      margin-right: 10px;
+      color: #00aaff;
+    }
+
+    .confirm-button {
+      margin-top: 25px;
+      padding: 14px 26px;
+      background-color: #00aaff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+
+    .confirm-button:hover {
+      background-color: #0077aa;
+    }
+
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .popup-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .spinner {
+      margin-top: 20px;
+      width: 40px;
+      height: 40px;
+      border: 5px solid #ccc;
+      border-top-color: #00aaff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-inline: auto;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confirmation-wrapper">
+    <div class="confirmation-card">
+      <div class="banner">Almost Done! Just Confirm Below 🚗</div>
+      <h2>Confirm Your Booking</h2>
+
+      <div class="info-container">
+        <div class="info-block">
+          <strong><i class="fas fa-tools"></i>Service Info</strong>
+          <span id="serviceType">Loading...</span>
+        </div>
+
+        <div class="info-block">
+          <strong><i class="fas fa-book"></i>Booking Info</strong>
+          <span id="bookType">Loading...</span>
+        </div>
+
+        <div class="info-block">
+          <strong><i class="fas fa-car"></i>Vehicle Brand</strong>
+          <span id="vehicleBrand">Loading...</span>
+        </div>
+
+        <div class="info-block">
+          <strong><i class="fas fa-car-side"></i>Vehicle Model</strong>
+          <span id="vehicleModel">Loading...</span>
+        </div>
+
+        <div class="info-block">
+          <strong><i class="fas fa-id-card"></i>Vehicle Number</strong>
+          <span id="vehicleNumber">Loading...</span>
+        </div>
+
+        <div class="info-block">
+          <strong><i class="fas fa-gas-pump"></i>Fuel Type</strong>
+          <span id="fuelType">Loading...</span>
+        </div>
+
+        <div class="info-block" style="grid-column: span 2;">
+          <strong><i class="fas fa-map-marker-alt"></i>Your Location</strong>
+          <span id="userLocation">Fetching...</span>
+        </div>
+      </div>
+
+      <button class="confirm-button" onclick="finalStep()">Confirm Booking</button>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-box">
+      <p>⏳ Waiting for garage to accept your booking...</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="voice.js"></script>
+  <script>
+  // Load data from session storage
+  const bookingType = sessionStorage.getItem('bookingType') || 'Quick Service';
+  const vehicleInfo = JSON.parse(sessionStorage.getItem('vehicleDetails') || '{}');
+  const userLat = parseFloat(sessionStorage.getItem('userLat')) || 0;
+  const userLng = parseFloat(sessionStorage.getItem('userLng')) || 0;
+  const selectedService = sessionStorage.getItem("selectedService") || "General Service";
+  const garageDetails = JSON.parse(sessionStorage.getItem("selectedGarage") || "{}");
+
+  let resolvedUserLocation = vehicleInfo.location || 'Location not available';
+
+  // Display the information
+  document.getElementById('serviceType').innerText = selectedService;
+  document.getElementById('bookType').innerText = bookingType;
+  document.getElementById('vehicleBrand').innerText = vehicleInfo.brand || '---';
+  document.getElementById('vehicleModel').innerText = vehicleInfo.model || '---';
+  document.getElementById('vehicleNumber').innerText = vehicleInfo.number || '---';
+  document.getElementById('fuelType').innerText = vehicleInfo.fuel || '---';
+  
+  // Get address from coordinates
+  if (userLat && userLng) {
+    getAddressFromCoords(userLat, userLng)
+      .then(address => {
+        resolvedUserLocation = address || 'Location found';
+        document.getElementById('userLocation').innerText = resolvedUserLocation;
+        initVoiceConfirmation();
+      })
+      .catch(() => {
+        document.getElementById('userLocation').innerText = resolvedUserLocation;
+        initVoiceConfirmation();
+      });
+  } else {
+    document.getElementById('userLocation').innerText = resolvedUserLocation;
+    setTimeout(initVoiceConfirmation, 400);
+  }
+
+  // Function to get address from coordinates
+  async function getAddressFromCoords(lat, lng) {
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+      const data = await response.json();
+      return data.display_name || '';
+    } catch (error) {
+      console.error("Error fetching address:", error);
+      return '';
+    }
+  }
+
+  /* ==============================================================
+     VOICE CONFIRMATION LAYER
+     ============================================================== */
+
+  function initVoiceConfirmation() {
+    if (!window.Voice) return;
+
+    // Register mic click handler on confirmation page
+    Voice.setHandler(handleConfirmationVoice);
+
+    const isVoiceMode = sessionStorage.getItem("voiceMode") === "true" ||
+                        new URLSearchParams(window.location.search).has("voice");
+
+    if (isVoiceMode) {
+      // Small pause to allow visual card to settle
+      setTimeout(readSummaryAndAskConfirmation, 600);
+    }
+  }
+
+  async function readSummaryAndAskConfirmation() {
+    if (!window.Voice) return;
+
+    const vehicleStr = `${vehicleInfo.brand || ''} ${vehicleInfo.model || ''} (${vehicleInfo.number || ''})`.trim() || "vehicle";
+    const garageStr = garageDetails.name || "Selected Garage";
+    const costStr = garageDetails.cost || 200;
+    // Shorten long OSM address to locality
+    const shortAddress = (resolvedUserLocation || "your location").split(",").slice(0, 3).join(", ");
+
+    const summaryText = t('confirmSummary', selectedService, vehicleStr, garageStr, costStr, shortAddress);
+    await Voice.say(summaryText);
+
+    try {
+      const answer = await Voice.listen();
+      await handleConfirmationVoice(answer);
+    } catch (err) {
+      console.log("Confirmation listen ended:", err.message);
+    }
+  }
+
+  async function handleConfirmationVoice(rawText) {
+    if (!rawText) return;
+    const text = rawText.toLowerCase().trim();
+    console.log("[Confirmation Voice]", text);
+
+    // Affirmative: "yes", "confirm", "proceed", "haan", "theek hai", "houdu", "sari", "maadi", "ಖಚಿತಪಡಿಸಿ", "ಹೌದು"
+    if (/confirm|yes|yep|yeah|sure|ok|okay|proceed|book|done|haan|ha|haa|haanji|theek|sahi|pakka|bilkul|houdu|sari|maadi|ಖಚಿತಪಡಿಸಿ|ಖಚಿತ|ಹೌದು|ಸರಿ|ಮಾಡಿ|ಕನ್फर्म|हाँ|हां|हा|हाँजी|ठीक/i.test(text)) {
+      if (window.Voice) {
+        await Voice.say(t('bookingConfirmedWait'));
+      }
+      finalStep();
+      return;
+    }
+
+    // Negative / Change: "no", "change", "cancel", "nahi", "beda", "बदलो", "ಬದಲಾಯಿಸಿ"
+    if (/change|no|cancel|back|nahin|nahi|beda|illa|बदलो|नहीं|ಬೇಡ|ಬದಲಾಯಿಸಿ/i.test(text)) {
+      if (window.Voice) {
+        await Voice.say(t('goingBack'));
+      }
+      setTimeout(() => {
+        window.location.href = "revivebooking.html";
+      }, 500);
+      return;
+    }
+
+    // Unrecognized fallback
+    if (window.Voice) {
+      if (Voice.showUnrecognizedHelp) Voice.showUnrecognizedHelp();
+      await Voice.say(t('unrecognized') + " Say Confirm or say Change.");
+    }
+  }
+
+  // Final booking confirmation
+  function finalStep() {
+    const customerName = sessionStorage.getItem("loggedInUser") || "User";
+    const timestamp = new Date().toISOString();
+    const bookingId = 'BK-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+
+    const booking = {
+      bookingId,
+      customerName: sessionStorage.getItem('loggedInUsername') || 'Customer',
+      vehicle: vehicleInfo.model || "Model",
+      fuel: vehicleInfo.fuel || "---",
+      service: selectedService,
+      bookingType,
+      userLat,
+      userLng,
+      status: "Pending",
+      timestamp,
+      vehicleNumber: vehicleInfo.number || "---",
+      vehicleBrand: vehicleInfo.brand || "---",
+
+      garageName: garageDetails.name || "---",
+      garageOwner: garageDetails.owner || "---",
+      minCost: garageDetails.cost || 0,
+      garageLat: garageDetails.lat || 0,
+      garageLng: garageDetails.lng || 0
+    };
+
+    // Save to localStorage as a new array with only this booking
+    localStorage.setItem("garageBookings", JSON.stringify([booking]));
+    localStorage.setItem("currentBookingId", bookingId);
+
+    sessionStorage.setItem("bookingDetails", JSON.stringify({
+      garageName: garageDetails.name,
+      owner: garageDetails.owner,
+      cost: garageDetails.cost
+    }));
+
+    // Show waiting loader
+    document.getElementById("popupOverlay").style.display = "flex";
+
+    // Create a custom event to trigger across tabs
+    localStorage.setItem("bookingUpdateTrigger", Date.now());
+
+    // Check immediately in case garage is on same tab
+    checkBookingStatus();
+
+    // Set up periodic checking
+    const checkInterval = setInterval(checkBookingStatus, 3000);
+
+    // Listen for storage events from garage dashboard
+    window.addEventListener('storage', function(event) {
+      if (event.key === 'garageBookings' || event.key === 'bookingUpdateTrigger') {
+        checkBookingStatus();
+      }
+    });
+
+    function checkBookingStatus() {
+      const storedBookings = JSON.parse(localStorage.getItem("garageBookings") || "[]");
+      const currentBookingId = localStorage.getItem("currentBookingId");
+      const myBooking = storedBookings.find(b => b.bookingId === currentBookingId);
+
+      if (myBooking && myBooking.status === "Accepted") {
+        // Clean up
+        clearInterval(checkInterval);
+        window.removeEventListener('storage', checkBookingStatus);
+        
+        sessionStorage.setItem("acceptedBooking", JSON.stringify({
+          garageOwner: myBooking.garageOwner,
+          minCost: myBooking.minCost
+        }));
+        // Save accepted booking and redirect
+        localStorage.setItem("currentBooking", JSON.stringify(myBooking));
+        window.location.href = "revivestatus.html";
+      }
+    }
+  }
+</script>
+</body>
+</html>

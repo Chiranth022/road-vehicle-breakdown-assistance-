@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking Status - Revive OnRoad</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #eaf4f4;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .status-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+    }
+
+    .status-card h2 {
+      color: #007bff;
+      margin-bottom: 10px;
+    }
+
+    .info-line {
+      font-size: 1.1rem;
+      margin: 8px 0;
+      color: #444;
+    }
+
+    .info-line .label {
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    .note {
+      color: red;
+      font-size: 0.95rem;
+      margin-top: 5px;
+    }
+
+    .progress-container {
+      position: relative;
+      margin-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-bar {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 4px;
+      background-color: #ccc;
+      width: 100%;
+      transform: translateY(-50%);
+      z-index: 0;
+      border-radius: 2px;
+    }
+
+    .progress-fill {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 4px;
+      background-color: #007bff;
+      width: 0;
+      max-width: 100%;
+      transform: translateY(-50%);
+      z-index: 1;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .step {
+      position: relative;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      background-color: #ccc;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.8rem;
+      color: white;
+    }
+
+    .step-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    #completion-msg {
+      margin-top: 25px;
+      color: green;
+      font-size: 1.1rem;
+      display: none;
+      font-weight: 500;
+    }
+
+    #payBtn {
+      display: none;
+      margin-top: 20px;
+      padding: 12px 30px;
+      background-color: #00aaff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    #payBtn:hover {
+      background-color: #0077aa;
+    }
+
+    /* Payment Modal Styles */
+    .payment-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .payment-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    .payment-content h3 {
+      color: #007bff;
+      margin-top: 0;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: center;
+      margin: 15px 0;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .payment-option:hover {
+      background-color: #f5f5f5;
+    }
+
+    .payment-option input {
+      margin-right: 10px;
+    }
+
+    .payment-option img {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+    }
+
+    .payment-buttons {
+      margin-top: 20px;
+    }
+
+    .payment-buttons button {
+      padding: 10px 20px;
+      margin: 0 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #confirmPayment {
+      background-color: #28a745;
+      color: white;
+    }
+
+    #cancelPayment {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .close-btn {
+  position: absolute;
+  top: 25px;
+  right: 30px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #888;
+  cursor: pointer;
+  z-index: 10;
+  transition: color 0.3s;
+}
+
+.close-btn:hover {
+  color: #dc3545;
+}
+
+  </style>
+</head>
+<body>
+  <div class="status-card">
+    <h2>Booking Status</h2>
+    <div class="info-line"><span class="label">Minimum Cost:</span> ₹<span id="minCost">0</span></div>
+    <div class="note">Charges may vary based on the services</div>
+
+    <div class="progress-container">
+      <div class="progress-bar"></div>
+      <div class="progress-fill" id="fill"></div>
+      <div class="step" id="step1">1</div>
+      <div class="step" id="step2">2</div>
+      <div class="step" id="step3">3</div>
+      <div class="step" id="step4">4</div>
+    </div>
+
+    <div class="step-labels">
+      <div>Booking Confirmed</div>
+      <div>Worker On The Way</div>
+      <div>Worker At Location</div>
+      <div>Completed</div>
+    </div>
+
+    <div id="completion-msg">Service Completed! Thank you for choosing Revive OnRoad 🚗</div>
+    <button id="payBtn">Pay Now</button>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="payment-modal">
+    <div class="payment-content">
+      <h3>Select Payment Method</h3>
+      
+      <div class="payment-option" onclick="selectPayment('upi')">
+        <input type="radio" name="paymentMethod" value="upi" id="upiOption">
+        <img src="https://cdn-icons-png.flaticon.com/512/825/825454.png" alt="UPI">
+        <label for="upiOption">UPI Payment</label>
+      </div>
+      
+      <div class="payment-option" onclick="selectPayment('card')">
+        <input type="radio" name="paymentMethod" value="card" id="cardOption">
+        <img src="https://cdn-icons-png.flaticon.com/512/179/179457.png" alt="Card">
+        <label for="cardOption">Credit/Debit Card</label>
+      </div>
+      
+      <div class="payment-option" onclick="selectPayment('wallet')">
+        <input type="radio" name="paymentMethod" value="wallet" id="walletOption">
+        <img src="https://cdn-icons-png.flaticon.com/512/2504/2504839.png" alt="Wallet">
+        <label for="walletOption">Wallet</label>
+      </div>
+      
+      <div class="payment-buttons">
+        <button id="confirmPayment" onclick="processPayment()">Confirm Payment</button>
+        <button id="cancelPayment" onclick="closePaymentModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="close-btn" onclick="goToNextPage()">✕</div>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="voice.js"></script>
+  <script>
+    // Initialize progress tracking
+    const steps = ["step1", "step2", "step3", "step4"];
+    let currentStatus = "booking_confirmed"; // Initial state
+    let selectedPaymentMethod = null;
+    let garageName = "the garage";
+    let paymentPromptActive = false;
+
+    // Status mapping to progress steps
+    const statusMap = {
+      "booking_confirmed": 1,
+      "worker_on_way": 2,
+      "service_started": 3,
+      "service_completed": 4
+    };
+
+    // Update progress display
+    function updateProgress(step) {
+      // Update step indicators
+      steps.forEach((stepId, index) => {
+        const stepElement = document.getElementById(stepId);
+        if (index < step) {
+          stepElement.style.backgroundColor = '#007bff';
+        } else {
+          stepElement.style.backgroundColor = '#ccc';
+        }
+      });
+
+      // Update progress bar
+      const progressPercent = ((step - 1) / (steps.length - 1)) * 100;
+      document.getElementById('fill').style.width = `${progressPercent}%`;
+
+      // Show completion message if finished
+      if (step >= steps.length) {
+        document.getElementById('completion-msg').style.display = 'block';
+        document.getElementById('payBtn').style.display = 'inline-block';
+      }
+    }
+
+    // Check for status updates from garage dashboard
+    function checkStatus() {
+      const newStatus = localStorage.getItem("bookingStatus");
+      
+      // Only update if status changed
+      if (newStatus && newStatus !== currentStatus) {
+        currentStatus = newStatus;
+        updateProgress(statusMap[newStatus]);
+
+        // Speak status update in user's language
+        speakStatusUpdate(newStatus);
+        
+        // Special case: When service is completed, show payment option and prompt
+        if (newStatus === "service_completed") {
+          document.getElementById('completion-msg').style.display = 'block';
+          document.getElementById('payBtn').style.display = 'inline-block';
+          setTimeout(promptPaymentByVoice, 1200);
+        }
+      }
+    }
+
+    // Speak status update when transition occurs
+    async function speakStatusUpdate(status) {
+      if (!window.Voice) return;
+      const statusMsg = t('statusUpdates.' + status, garageName);
+      if (statusMsg) {
+        await Voice.say(statusMsg);
+      }
+    }
+
+    // Initialize page
+    function initStatusPage() {
+      // Load booking details
+      const bookingDetails = JSON.parse(sessionStorage.getItem("bookingDetails")) || {};
+      const garageInfo = JSON.parse(sessionStorage.getItem("selectedGarage")) || {};
+      const accepted = JSON.parse(sessionStorage.getItem("acceptedBooking")) || {};
+      
+      garageName = bookingDetails.garageName || garageInfo.name || accepted.garageName || "Speed Garage";
+
+      // Set minimum cost
+      document.getElementById('minCost').textContent = bookingDetails.cost || garageInfo.cost || accepted.minCost || '---';
+
+      // Set initial progress
+      const initialStatus = localStorage.getItem("bookingStatus") || "booking_confirmed";
+      currentStatus = initialStatus;
+      updateProgress(statusMap[initialStatus]);
+
+      // Set up payment button
+      document.getElementById('payBtn').addEventListener('click', openPaymentModal);
+
+      // Register Voice Command Handler
+      if (window.Voice) {
+        Voice.setHandler(handleStatusVoice);
+
+        // If user came via voice booking flow, announce current status on entry
+        const isVoiceMode = sessionStorage.getItem("voiceMode") === "true" ||
+                            new URLSearchParams(window.location.search).has("voice");
+        if (isVoiceMode) {
+          setTimeout(() => {
+            speakStatusUpdate(initialStatus);
+          }, 800);
+        }
+      }
+
+      // Start checking for updates
+      setInterval(checkStatus, 2000);
+    }
+
+    /* ==============================================================
+       VOICE STATUS & PAYMENT LAYER
+       ============================================================== */
+
+    // Ask user for payment by voice when completed
+    async function promptPaymentByVoice() {
+      if (!window.Voice || paymentPromptActive) return;
+      paymentPromptActive = true;
+
+      const askMsg = t('askPayment');
+      await Voice.say(askMsg);
+
+      try {
+        const answer = await Voice.listen();
+        await handleStatusVoice(answer);
+      } catch (e) {
+        console.log("Payment voice prompt idle:", e.message);
+      }
+    }
+
+    // Handle incoming voice queries & payment commands
+    async function handleStatusVoice(rawText) {
+      if (!rawText) return;
+      const text = rawText.toLowerCase().trim();
+      console.log("[Status Voice Command]", text);
+
+      // 1. Where is my mechanic? / Status query
+      if (/where|mechanic|worker|status|kahan|kidhar|yelli|yellidhaare|stithi|status|कहां|किधर|ಎಲ್ಲಿದ್ದಾರೆ/i.test(text)) {
+        if (window.Voice) {
+          const ans = t('mechanicStatus.' + currentStatus, garageName);
+          await Voice.say(ans);
+        }
+        return;
+      }
+
+      // Quick Demo / Mechanic Voice trigger for Step 4 completion
+      if (/complete\s*service|work\s*completed?|service\s*completed?|job\s*done|finish\s*service|काम\s*पूरा|काम\s*खत्म|ಕೆಲಸ\s*ಮುಗಿಯಿತು/i.test(text)) {
+        localStorage.setItem("bookingStatus", "service_completed");
+        checkStatus();
+        return;
+      }
+
+      // 2. Payment commands (UPI / Card / Wallet)
+      if (currentStatus === "service_completed" || document.getElementById('paymentModal').style.display === 'flex') {
+        if (/upi|gpay|google\s*pay|phonepe|paytm|यूपीआई|ಯುಪಿಐ/i.test(text)) {
+          await voiceExecutePayment('upi');
+          return;
+        }
+        if (/card|credit|debit|visa|mastercard|कार्ड|ಕಾರ್ಡ್/i.test(text)) {
+          await voiceExecutePayment('card');
+          return;
+        }
+        if (/wallet|वॉलेट|ವಾಲೆಟ್/i.test(text)) {
+          await voiceExecutePayment('wallet');
+          return;
+        }
+        if (/pay|payment|yes|haan|theek\s*hai|houdu|ಖಚಿತಪಡಿಸಿ|ಹೌದು/i.test(text)) {
+          openPaymentModal();
+          if (window.Voice) {
+            await Voice.say("Please say UPI, Card, or Wallet to confirm payment.");
+          }
+          return;
+        }
+        if (/cancel|close|nahin|beda|ಇಲ್ಲ|रद्द/i.test(text)) {
+          closePaymentModal();
+          return;
+        }
+      }
+
+      // Unrecognized fallback
+      if (window.Voice) {
+        if (Voice.showUnrecognizedHelp) Voice.showUnrecognizedHelp();
+        await Voice.say(t('unrecognized') + " You can ask 'where is my mechanic?' or select payment.");
+      }
+    }
+
+    // Process payment triggered by voice
+    async function voiceExecutePayment(method) {
+      openPaymentModal();
+      selectPayment(method);
+
+      if (window.Voice) {
+        await Voice.say(t('payingWith', method));
+      }
+
+      // Run existing payment function
+      processPayment();
+
+      // Announce success after processPayment finishes
+      setTimeout(async () => {
+        if (window.Voice) {
+          await Voice.say(t('paymentSuccess'));
+        }
+      }, 1600);
+    }
+
+    // Payment Modal Functions
+    function openPaymentModal() {
+      document.getElementById('paymentModal').style.display = 'flex';
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').style.display = 'none';
+    }
+
+    function selectPayment(method) {
+      selectedPaymentMethod = method;
+      const opt = document.getElementById(`${method}Option`);
+      if (opt) opt.checked = true;
+    }
+
+    function processPayment() {
+      if (!selectedPaymentMethod) {
+        alert("Please select a payment method");
+        return;
+      }
+
+      // Simulate payment processing
+      alert(`Processing payment via ${selectedPaymentMethod.toUpperCase()}...`);
+      
+      // In a real app, you would integrate with a payment gateway here
+      setTimeout(() => {
+        alert("Payment successful! we value your continued support.");
+        closePaymentModal();
+        
+        // Update UI to show payment completed
+        document.getElementById('payBtn').textContent = 'Payment Completed';
+        document.getElementById('payBtn').style.backgroundColor = '#28a745';
+        document.getElementById('payBtn').disabled = true;
+        
+        // Store payment status
+        localStorage.setItem("paymentStatus", "completed");
+      }, 1500);
+    }
+
+    // Initialize when page loads
+    window.addEventListener('DOMContentLoaded', initStatusPage);
+
+    function goToNextPage() {
+      window.location.href = "reviveonroad.html";
+    }
+  </script>
+</body>
+</html>

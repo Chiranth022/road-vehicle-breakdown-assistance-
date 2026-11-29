@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feedback & Ratings - Revive OnRoad Admin</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1c6e6a, #2e9e8c, #63c1a9);
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: #01405d;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+
+    .sidebar a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar a:hover {
+      background-color: #026c94;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .topbar {
+      background-color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #01405d;
+    }
+
+    .toggle-buttons {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .toggle-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px 6px 0 0;
+      background-color: #01405d;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 0 5px;
+      transition: background 0.3s;
+    }
+
+    .toggle-buttons button.active {
+      background-color: #026c94;
+    }
+
+    .feedback-container {
+      background-color: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-weight: 500;
+      color: #01405d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #01405d;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f2f2f2;
+    }
+
+    .stars {
+      color: gold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Revive Admin</h2>
+    <a href="radminoverview.html"><i class="fas fa-chart-pie"></i>Overview</a>
+    <a href="radmingarage.html"><i class="fas fa-warehouse"></i> Garage Registrations</a>
+    <a href="radminbookings.html"><i class="fas fa-car"></i> Live Bookings</a>
+    <a href="radmincomplaints.html"><i class="fas fa-exclamation-circle"></i>Complaints</a>
+    <a href="radminreviews.html"><i class="fas fa-star"></i> Feedback & Ratings</a>
+    <a href="radminstat.html"><i class="fas fa-chart-line"></i> Service Statistics</a>
+    <a href="radminlogin.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Feedback & Ratings</h1>
+      <i class="fas fa-comments fa-2x" style="color: #01405d;"></i>
+    </div>
+
+    <div class="toggle-buttons">
+      <button id="userBtn" class="active" onclick="showSection('user')">User Feedback</button>
+      <button id="garageBtn" onclick="showSection('garage')">Garage Feedback</button>
+    </div>
+
+    <!-- USER FEEDBACK -->
+    <div class="feedback-container" id="userFeedback">
+      <div class="stats">
+        <div>Average Rating: 4.4★</div>
+        <div>Total Feedbacks: 5</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Service</th>
+            <th>Rating</th>
+            <th>Comment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Aman Sharma</td><td>Battery Jumpstart</td><td><span class="stars">★★★★☆</span></td><td>Quick and helpful!</td></tr>
+          <tr><td>Neha Verma</td><td>Towing</td><td><span class="stars">★★★★★</span></td><td>Very professional service</td></tr>
+          <tr><td>Rohit Das</td><td>Fuel Delivery</td><td><span class="stars">★★★☆☆</span></td><td>Could have been faster</td></tr>
+          <tr><td>Sanya Gill</td><td>Flat Tyre</td><td><span class="stars">★★★★☆</span></td><td>Polite mechanic</td></tr>
+          <tr><td>Tarun Mehta</td><td>Engine Check</td><td><span class="stars">★★★★★</span></td><td>Perfect and on-time</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- GARAGE FEEDBACK -->
+    <div class="feedback-container" id="garageFeedback" style="display: none;">
+      <div class="stats">
+        <div>Average Rating: 4.6★</div>
+        <div>Total Feedbacks: 5</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Garage</th>
+            <th>Mechanic</th>
+            <th>Rating</th>
+            <th>Comment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>SpeedFix Garage</td><td>Ravi Kumar</td><td><span class="stars">★★★★☆</span></td><td>good, but slight delay</td></tr>
+          <tr><td>AutoCare Hub</td><td>Meera Singh</td><td><span class="stars">★★★☆☆</span></td><td>Good, but late to respond</td></tr>
+          <tr><td>Urban Garage</td><td>Mohit Raj</td><td><span class="stars">★★★★★</span></td><td>Excellent and fast!</td></tr>
+          <tr><td>QuickFix Garage</td><td>Sonu Yadav</td><td><span class="stars">★★★★☆</span></td><td>Smooth operation</td></tr>
+          <tr><td>City Garage</td><td>Anita Rao</td><td><span class="stars">★★★★★</span></td><td>Very professional</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function showSection(type) {
+      const userBtn = document.getElementById('userBtn');
+      const garageBtn = document.getElementById('garageBtn');
+      const userSection = document.getElementById('userFeedback');
+      const garageSection = document.getElementById('garageFeedback');
+
+      if (type === 'user') {
+        userSection.style.display = 'block';
+        garageSection.style.display = 'none';
+        userBtn.classList.add('active');
+        garageBtn.classList.remove('active');
+      } else {
+        userSection.style.display = 'none';
+        garageSection.style.display = 'block';
+        userBtn.classList.remove('active');
+        garageBtn.classList.add('active');
+      }
+    }
+  </script>
+
+</body>
+</html>

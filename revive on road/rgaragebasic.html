@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garage Registration - Step 1</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    /* Your existing CSS styles remain the same */
+    body {
+      margin: 0;
+      padding: 40px 0;
+      background-color: #c4f1fd;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .form-wrapper {
+      background: #01405d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      max-width: 800px;
+      width: 95%;
+      margin: 40px 0;
+    }
+
+    .form-title {
+      color: #ffffff;
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      color: #dff6fc;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #00aaff;
+      padding: 10px 5px;
+      font-size: 1.05rem;
+      color: white;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-bottom: 2px solid #ffffff;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: #bce6f1;
+      margin-top: 4px;
+    }
+
+    .next-button {
+      margin-top: 30px;
+      padding: 14px 26px;
+      background-color: #00aaff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+
+    .next-button:hover {
+      background-color: #0077aa;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-wrapper">
+    <div class="form-title">Basic Garage Details</div>
+    <form id="garageForm">
+      <div class="form-group">
+        <label for="garageName"><i class="fas fa-warehouse"></i> Garage/Service Center Name</label>
+        <input type="text" id="garageName" required />
+      </div>
+
+      <div class="form-group">
+        <label for="ownerName"><i class="fas fa-user"></i> Owner's Full Name</label>
+        <input type="text" id="ownerName" required />
+      </div>
+
+      <div class="form-group">
+        <label for="contactNumber"><i class="fas fa-phone"></i> Contact Number</label>
+        <input type="tel" id="contactNumber" required />
+      </div>
+
+      <div class="form-group">
+        <label for="alternateNumber"><i class="fas fa-phone-alt"></i> Alternate Number</label>
+        <input type="tel" id="alternateNumber" />
+      </div>
+
+      <div class="form-group">
+        <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+        <input type="email" id="email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="gpsLocation"><i class="fas fa-location-arrow"></i> Auto Detected Location</label>
+        <input type="text" id="gpsLocation" readonly />
+        <div class="note">This is detected from your device using GPS</div>
+      </div>
+
+      <div class="form-group">
+        <label for="fullAddress"><i class="fas fa-map-marker-alt"></i> Full Address</label>
+        <textarea id="fullAddress" rows="3" required></textarea>
+      </div>
+
+      <button type="submit" class="next-button">Continue to Documents</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('garageForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const basicDetails = {
+        garageName: document.getElementById('garageName').value,
+        ownerName: document.getElementById('ownerName').value,
+        contactNumber: document.getElementById('contactNumber').value,
+        alternateNumber: document.getElementById('alternateNumber').value,
+        email: document.getElementById('email').value,
+        fullAddress: document.getElementById('fullAddress').value,
+        gpsLocation: document.getElementById('gpsLocation').value,
+        lat: localStorage.getItem("garage_lat"),
+        lng: localStorage.getItem("garage_lng"),
+        status: "pending"
+      };
+
+      localStorage.setItem('garage_basic_details', JSON.stringify(basicDetails));
+      window.location.href = 'rgaragedoc.html';
+    });
+
+    // Improved GPS detection
+    function getLocation() {
+      const gpsInput = document.getElementById("gpsLocation");
+      
+      if (!navigator.geolocation) {
+        gpsInput.value = "Geolocation is not supported by your browser";
+        return;
+      }
+
+      gpsInput.value = "Detecting your location...";
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          
+          localStorage.setItem("garage_lat", lat);
+          localStorage.setItem("garage_lng", lng);
+          
+          // Get readable address using OpenStreetMap Nominatim API
+          getAddressFromCoordinates(lat, lng);
+        },
+        error => {
+          let errorMessage = "Unable to retrieve your location";
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              errorMessage = "Location access was denied";
+              break;
+            case error.POSITION_UNAVAILABLE:
+              errorMessage = "Location information is unavailable";
+              break;
+            case error.TIMEOUT:
+              errorMessage = "Location request timed out";
+              break;
+          }
+          gpsInput.value = errorMessage;
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    function getAddressFromCoordinates(lat, lng) {
+      const gpsInput = document.getElementById("gpsLocation");
+      
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`)
+        .then(response => {
+          if (!response.ok) throw new Error("Network response was not ok");
+          return response.json();
+        })
+        .then(data => {
+          const address = data.address;
+          let displayAddress = "";
+          
+          // Build address string from most specific to general
+          if (address.road) displayAddress += `${address.road}, `;
+          if (address.neighbourhood) displayAddress += `${address.neighbourhood}, `;
+          if (address.suburb) displayAddress += `${address.suburb}, `;
+          if (address.city || address.town || address.village) {
+            displayAddress += `${address.city || address.town || address.village}, `;
+          }
+          if (address.state) displayAddress += `${address.state}, `;
+          if (address.country) displayAddress += `${address.country}`;
+          
+          // Clean up trailing commas
+          displayAddress = displayAddress.replace(/, $/, "");
+          
+          if (displayAddress) {
+            gpsInput.value = displayAddress;
+            // Auto-fill the full address field if empty
+            if (!document.getElementById("fullAddress").value) {
+              document.getElementById("fullAddress").value = displayAddress;
+            }
+          } else {
+            gpsInput.value = `Near coordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+          }
+        })
+        .catch(error => {
+          console.error("Error fetching address:", error);
+          gpsInput.value = `Location detected (${lat.toFixed(6)}, ${lng.toFixed(6)}) but address details unavailable`;
+        });
+    }
+
+    // Initialize location detection when page loads
+    window.addEventListener('DOMContentLoaded', getLocation);
+  </script>
+</body>
+</html>

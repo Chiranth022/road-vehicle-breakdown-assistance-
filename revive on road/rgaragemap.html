@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garage Partner - Revive OnRoad</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      background-color: #eaf4f4;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    nav {
+      background-color: #01405d;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    nav h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .dashboard-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-left: 150px;
+      margin-right: 150px;
+      height: calc(100vh - 70px);
+      padding: 20px;
+    }
+    
+    .layout {
+      border: 2px solid black;
+      height: 75vh;
+      width: 1430px;
+      position: absolute;
+      z-index: -1;
+      background-image: url(floor.jpg);
+      top: 150px;
+      left: 120px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      border-radius: 15px;
+    }
+
+    .dashboard-card {
+      background-color: #01405d;
+      padding: 20px;
+      border-radius: 15px;
+      border: 2px solid #01405d;
+      width: 100%;
+    }
+
+    #map {
+      height: 400px;
+      border-radius: 10px;
+      border: 2px dashed #007bff;
+      margin-bottom: 20px;
+    }
+
+    .booking-card {
+      background-color: #f9fbfd;
+      border: 5px solid #ee5f0b;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      position: relative;
+      display: none;
+    }
+
+    .booking-card.active {
+      display: block;
+      animation: pulse 1.5s infinite;
+    }
+
+    .booking-card h4 {
+      margin: 0 0 6px;
+      color: #d10f3c;
+    }
+
+    .booking-card span {
+      display: block;
+      font-size: 0.95rem;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .booking-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+      gap: 5px;
+    }
+
+    .action-btn {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 30%;
+    }
+
+    .accept-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .reject-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .reached-btn {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .complete-btn {
+      background-color: #6f42c1;
+      color: white;
+    }
+
+    .distance-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: #ffc107;
+      color: #333;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .booking-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+    }
+
+    .detail-item i {
+      margin-right: 5px;
+      color: #007bff;
+    }
+
+    #soundToggle {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      margin-right: 15px;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 30px;
+      border-radius: 10px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .modal-content h2 {
+      color: #28a745;
+      margin-top: 0;
+    }
+
+    .modal-content p {
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
+    .modal-close-btn {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .action-message {
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+      font-style: italic;
+      margin-bottom: 5px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,0,0.4); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(0,170,255,0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0,170,255,0); }
+    }
+
+    .no-bookings {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+    }
+
+    /* Greasy Hands Mechanic Voice Control Bar */
+    .greasy-hands-bar {
+      background: linear-gradient(135deg, #0b2239 0%, #01405d 100%);
+      border: 2px solid #FFD700;
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .greasy-info {
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .greasy-info strong {
+      color: #FFD700;
+    }
+    .greasy-info em {
+      background: rgba(255, 215, 0, 0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fef08a;
+      font-style: normal;
+      font-weight: 600;
+    }
+    .live-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      display: inline-block;
+      animation: blinkDot 1.5s infinite;
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .greasy-mic-btn {
+      background: #e11d48;
+      color: white;
+      border: 2px solid #ffe4e6;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4);
+      transition: all 0.2s ease;
+    }
+    .greasy-mic-btn:hover {
+      background: #be123c;
+      transform: scale(1.03);
+    }
+    .greasy-feedback {
+      background: #022c43;
+      color: #fef08a;
+      padding: 10px 16px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: none;
+      border-left: 4px solid #FFD700;
+      animation: feedbackFade 0.3s ease;
+    }
+    @keyframes feedbackFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <h1>Revive OnRoad - Garage Dashboard</h1>
+    <div>
+      <button id="soundToggle" title="Toggle sound notifications">
+        <i class="fas fa-bell"></i>
+      </button>
+      <i class="fas fa-tools"></i>
+    </div>
+  </nav>
+  <!-- <div class="layout"></div> -->
+  
+  <!-- Success Modal -->
+  <div id="successModal" class="modal">
+    <div class="modal-content">
+      <h2><i class="fas fa-check-circle"></i> Good Job!</h2>
+      <p>You have successfully finished the work.</p>
+      <button class="modal-close-btn" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    <div class="dashboard-card">
+      <!-- Greasy Hands Voice Control Banner -->
+      <div class="greasy-hands-bar">
+        <div class="greasy-info">
+          <span class="live-indicator"></span>
+          <strong>Greasy Hands Voice Mode:</strong> Say <em>"Reached the location"</em> • <em>"Starting work"</em> • <em>"Work completed"</em>
+        </div>
+        <button class="greasy-mic-btn" id="greasyMicBtn" onclick="triggerGreasyVoice()">
+          <i class="fas fa-microphone"></i> <span>Update Job by Voice</span>
+        </button>
+      </div>
+      <div id="greasyFeedback" class="greasy-feedback"></div>
+
+      <div id="map"></div>
+      <div id="bookingContainer">
+        <div class="no-bookings" style="color: whitesmoke;">No active bookings. Waiting for new requests...</div>
+        <div id="bookingCard" class="booking-card">
+          <!-- Booking content will be inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css"
+/>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.min.js"></script>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Initialize map
+    const map = L.map('map').setView([12.2993, 76.6153], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    // Garage locations data
+    const garages = {
+      "garage1": { name: "your location", lat: 12.2993, lng: 76.6153 }
+    };
+
+    let currentGarage = null;
+    let currentBooking = null;
+    let soundEnabled = true;
+    let customerMarker = null;
+    let garageMarker = null;
+    let currentLocationMarker = null;
+    let connectionLine = null;
+
+    // Function to draw a straight line between two points
+    function drawConnectionLine(startLat, startLng, endLat, endLng) {
+      // Remove existing line if any
+      if (connectionLine) {
+        map.removeLayer(connectionLine);
+      }
+      
+      // Create a new line
+      connectionLine = L.polyline(
+        [[startLat, startLng], [endLat, endLng]],
+        {color: '#0066ff', weight: 3, dashArray: '5,5'}
+      ).addTo(map);
+      
+      // Fit map to show both points
+      const bounds = new L.LatLngBounds();
+      bounds.extend([startLat, startLng]);
+      bounds.extend([endLat, endLng]);
+      map.fitBounds(bounds, {padding: [50, 50]});
+    }
+
+    // Load selected garage
+    function loadSelectedGarage() {
+      const selectedGarageId = sessionStorage.getItem('selectedGarageId');
+      currentGarage = garages[selectedGarageId] || garages.garage1;
+      
+      if (garageMarker) map.removeLayer(garageMarker);
+      
+      garageMarker = L.marker([currentGarage.lat, currentGarage.lng], {
+        icon: L.icon({
+          iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+          iconSize: [30, 30]
+        })
+      }).addTo(map).bindPopup(currentGarage.name).openPopup();
+      
+      map.setView([currentGarage.lat, currentGarage.lng], 13);
+    }
+
+    // Sound toggle
+    document.getElementById('soundToggle').addEventListener('click', function() {
+      soundEnabled = !soundEnabled;
+      this.innerHTML = soundEnabled ? '<i class="fas fa-bell"></i>' : '<i class="fas fa-bell-slash"></i>';
+      localStorage.setItem('soundEnabled', soundEnabled.toString());
+    });
+
+    // Initialize sound preference
+    if (localStorage.getItem('soundEnabled') !== null) {
+      soundEnabled = localStorage.getItem('soundEnabled') === 'true';
+      document.getElementById('soundToggle').innerHTML = soundEnabled ? '<i class="fas fa-bell"></i>' : '<i class="fas fa-bell-slash"></i>';
+    }
+
+    // Play notification sound
+    function playNotificationSound() {
+      if (!soundEnabled) return;
+      const sound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-positive-interface-beep-221.mp3');
+      sound.play().catch(e => console.log("Sound playback prevented:", e));
+    }
+
+    // Calculate distance
+    function getDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2-lat1) * Math.PI/180;
+      const dLon = (lon2-lon1) * Math.PI/180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return (R * c).toFixed(1) + ' km';
+    }
+
+    // Update status in localStorage
+    function updateBookingStatus(status) {
+      localStorage.setItem("bookingStatus", status);
+      localStorage.setItem("statusUpdateTime", Date.now());
+      localStorage.setItem("bookingUpdateTrigger", Date.now());
+    }
+
+    // Show success modal
+    function showModal() {
+      const modal = document.getElementById('successModal');
+      if (modal) {
+        modal.style.display = 'block';
+        modal.style.zIndex = '1000';
+        modal.style.backgroundColor = 'rgba(0,0,0,0.7)';
+      }
+    }
+
+    // Close modal
+    function closeModal() {
+      const modal = document.getElementById('successModal');
+      if (modal) {
+        modal.style.display = 'none';
+      }
+      resetDashboard();
+    }
+
+    // Reset dashboard
+    function resetDashboard() {
+      localStorage.removeItem('garageBookings');
+      localStorage.setItem("bookingUpdateTrigger", Date.now());
+      
+      document.getElementById('bookingCard').classList.remove('active');
+      document.querySelector('.no-bookings').style.display = 'block';
+      currentBooking = null;
+      
+      if (customerMarker) map.removeLayer(customerMarker);
+      if (currentLocationMarker) map.removeLayer(currentLocationMarker);
+      if (connectionLine) map.removeLayer(connectionLine);
+      
+      loadSelectedGarage();
+    }
+
+    // Accept booking
+    function acceptBooking() {
+      if (!currentBooking || !currentGarage) return;
+
+      const updatedBooking = {
+        ...currentBooking,
+        status: "Accepted",
+        acceptedTime: new Date().toISOString(),
+        garageName: currentLocationMarker ? "Your Location" : currentGarage.name
+      };
+
+      localStorage.setItem("garageBookings", JSON.stringify([updatedBooking]));
+      localStorage.setItem("bookingUpdateTrigger", Date.now());
+      updateBookingStatus("worker_on_way");
+
+      document.querySelector('.booking-actions').innerHTML = `
+        <div class="action-message">When you arrive at customer location, click below</div>
+        <button class="action-btn reached-btn" onclick="destinationReached()">
+          <i class="fas fa-map-marker-alt"></i> Destination Reached
+        </button>
+      `;
+
+      currentBooking = updatedBooking;
+    }
+
+    // Destination reached
+    function destinationReached() {
+      if (!currentBooking) return;
+      
+      const updatedBooking = {
+        ...currentBooking,
+        status: "At Location",
+        reachedTime: new Date().toISOString()
+      };
+      
+      localStorage.setItem("garageBookings", JSON.stringify([updatedBooking]));
+      localStorage.setItem("bookingUpdateTrigger", Date.now());
+      updateBookingStatus("service_started");
+      
+      document.querySelector('.booking-actions').innerHTML = `
+        <div class="action-message">After finishing service, click below</div>
+        <button class="action-btn complete-btn" onclick="workCompleted()">
+          <i class="fas fa-check-double"></i> Work Completed
+        </button>
+      `;
+      
+      currentBooking = updatedBooking;
+    }
+
+    // Work completed
+    function workCompleted() {
+      if (!currentBooking) return;
+      
+      updateBookingStatus("service_completed");
+      localStorage.setItem("bookingUpdateTrigger", Date.now());
+      showModal();
+      
+      setTimeout(() => {
+        resetDashboard();
+      }, 100);
+    }
+
+    // Reject booking
+    function rejectBooking() {
+      resetDashboard();
+    }
+
+    // Display new booking with current location
+    function showNewBookingWithCurrentLocation(booking, position) {
+      // Clear existing map elements
+      if (customerMarker) map.removeLayer(customerMarker);
+      if (currentLocationMarker) map.removeLayer(currentLocationMarker);
+      if (connectionLine) map.removeLayer(connectionLine);
+      
+      currentBooking = booking;
+      document.querySelector('.no-bookings').style.display = 'none';
+
+      // Create current location marker
+      currentLocationMarker = L.marker([position.coords.latitude, position.coords.longitude], {
+        icon: L.icon({
+          iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+          iconSize: [30, 30]
+        })
+      }).addTo(map).bindPopup("Your Location").openPopup();
+
+      // Draw connection line if customer location exists
+      if (booking.userLat && booking.userLng) {
+        drawConnectionLine(
+          position.coords.latitude,
+          position.coords.longitude,
+          booking.userLat,
+          booking.userLng
+        );
+        
+        customerMarker = L.marker([booking.userLat, booking.userLng], {
+          icon: L.icon({
+            iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684831.png',
+            iconSize: [32, 32]
+          })
+        }).addTo(map).bindPopup("Customer Location").openPopup();
+      }
+
+      // Update booking card
+      const username = sessionStorage.getItem('loggedInUsername') || 'Customer';
+      const bookingCard = document.getElementById('bookingCard');
+      const distance = booking.userLat ? 
+        getDistance(position.coords.latitude, position.coords.longitude, booking.userLat, booking.userLng) : 
+        'N/A';
+      
+      bookingCard.innerHTML = `
+        <div class="distance-badge">${distance}</div>
+        <h4>${username}</h4>
+        <div class="booking-details">
+          <div class="detail-item">
+            <i class="fas fa-car"></i>
+            <span>${booking.vehicleBrand || ''} ${booking.vehicle || 'N/A'}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-gas-pump"></i>
+            <span>${booking.fuel || 'N/A'}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-tools"></i>
+            <span>${booking.service || 'N/A'}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-book"></i>
+            <span>${booking.bookingType || 'N/A'}</span>
+          </div>
+        </div>
+        <div class="status">Status: <strong>${booking.status}</strong></div>
+        <div class="booking-actions">
+          <button class="action-btn accept-btn" id="acceptBookingBtn">
+            <i class="fas fa-check"></i> Accept
+          </button>
+          <button class="action-btn reject-btn" onclick="rejectBooking()">
+            <i class="fas fa-times"></i> Reject
+          </button>
+        </div>
+      `;
+      bookingCard.classList.add('active');
+      
+      document.getElementById('acceptBookingBtn').addEventListener('click', acceptBooking);
+      
+      playNotificationSound();
+    }
+
+    // Check for new bookings
+    function checkForBookings() {
+      const bookings = JSON.parse(localStorage.getItem('garageBookings') || '[]');
+      const pendingBookings = bookings.filter(b => b.status === 'Pending');
+      
+      if (pendingBookings.length > 0 && !currentBooking) {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              showNewBookingWithCurrentLocation(pendingBookings[0], position);
+            },
+            (error) => {
+              console.error("Error getting location:", error);
+            }
+          );
+        }
+      }
+    }
+
+    // Initialize
+    loadSelectedGarage();
+    checkForBookings();
+    setInterval(checkForBookings, 3000);
+
+    window.addEventListener('storage', function(event) {
+      if (event.key === 'garageBookings' || event.key === 'bookingUpdateTrigger') {
+        checkForBookings();
+      }
+    });
+
+    /* ==============================================================
+       GREASY HANDS MECHANIC VOICE CONTROLLER
+       ============================================================== */
+
+    async function triggerGreasyVoice() {
+      if (!window.Voice) return;
+      showMechanicVoiceFeedback("🎙️ Listening... Say 'Reached the location', 'Starting work', or 'Work completed'");
+      try {
+        const transcript = await Voice.listen();
+        handleMechanicVoiceCommand(transcript);
+      } catch (err) {
+        console.log("Greasy voice stopped:", err.message);
+      }
+    }
+
+    function showMechanicVoiceFeedback(msg) {
+      const box = document.getElementById("greasyFeedback");
+      if (box) {
+        box.textContent = msg;
+        box.style.display = "block";
+        clearTimeout(box._timer);
+        box._timer = setTimeout(() => {
+          box.style.display = "none";
+        }, 5000);
+      }
+    }
+
+    function handleMechanicVoiceCommand(rawText) {
+      if (!rawText) return;
+      const text = rawText.toLowerCase().trim();
+      console.log("[Mechanic Voice Command]", text);
+
+      const lang = (window.Voice && Voice.getLang()) || localStorage.getItem('revive_voice_lang') || 'en-IN';
+
+      // 1. Work Completed / Finished (service_completed)
+      // English: "work completed", "completed", "job done", "finished", "done"
+      // Hindi: "काम पूरा हो गया", "काम खत्म", "कम्प्लीट", "सर्विस पूरी हो गई"
+      // Kannada: "ಕೆಲಸ ಮುಗಿಯಿತು", "ಕೆಲಸ ಪೂರ್ಣಗೊಂಡಿದೆ", "ಕಂಪ್ಲೀಟ್"
+      if (/work\s*complete|job\s*done|finished?|service\s*(done|complete)|complete|done|काम\s*(खत्म|पूरा)|कम्प्लीट|मुगियितु|ಪೂರ್ಣಗೊಂಡಿದೆ|ಕಂಪ್ಲೀಟ್|ಮುಗಿಯಿತು/i.test(text)) {
+        if (typeof workCompleted === 'function' && currentBooking) {
+          workCompleted();
+        } else {
+          updateBookingStatus("service_completed");
+          showModal();
+          setTimeout(resetDashboard, 100);
+        }
+
+        let ack = "Work completed! Status updated in system.";
+        if (lang === "hi-IN") ack = "काम पूरा हो गया है। स्टेटस अपडेट कर दिया गया है!";
+        else if (lang === "kn-IN") ack = "ಕೆಲಸ ಪೂರ್ಣಗೊಂಡಿದೆ! ಸಿಸ್ಟಮ್‌ನಲ್ಲಿ ಅಪ್‌ಡೇಟ್ ಮಾಡಲಾಗಿದೆ.";
+
+        showMechanicVoiceFeedback("✅ " + ack);
+        if (window.Voice) Voice.say(ack);
+        return;
+      }
+
+      // 2. Reached Location / Starting Work (service_started)
+      // English: "reached", "reached the location", "destination reached", "starting work", "start work", "arrived"
+      // Hindi: "पहुंच गया", "लोकेशन पर पहुंच गया", "काम शुरू", "काम शुरू कर रहा हूँ"
+      // Kannada: "ತಲುಪಿದ್ದೇನೆ", "ಸ್ಥಳಕ್ಕೆ ತಲುಪಿದೆ", "ಕೆಲಸ ಪ್ರಾರಂಭಿಸುತ್ತಿದ್ದೇನೆ", "ಕೆಲಸ ಶುರು"
+      if (/reach|reached|location|starting\s*work|start\s*work|destination|arrived|पहुंच|काम\s*शुरू|लोकेशन|ತಲುಪಿದ್ದೇನೆ|ಕೆಲಸ\s*(ಪ್ರಾರಂಭ|ಶುರು)|ಸ್ಥಳ/i.test(text)) {
+        if (typeof destinationReached === 'function' && currentBooking) {
+          destinationReached();
+        } else {
+          updateBookingStatus("service_started");
+        }
+
+        let ack = "Reached location! Status updated to service started.";
+        if (lang === "hi-IN") ack = "लोकेशन पर पहुंच गए। काम शुरू हो गया है!";
+        else if (lang === "kn-IN") ack = "ಸ್ಥಳ ತಲುಪಲಾಗಿದೆ! ಕೆಲಸ ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ.";
+
+        showMechanicVoiceFeedback("📍 " + ack);
+        if (window.Voice) Voice.say(ack);
+        return;
+      }
+
+      // 3. Accept / On The Way (worker_on_way)
+      // English: "accept", "on the way", "heading there", "leaving now"
+      // Hindi: "स्वीकार करो", "रास्ते में हूँ", "निकल गया"
+      // Kannada: "ಸ್ವೀಕರಿಸಿ", "ದಾರಿಯಲ್ಲಿದ್ದೇನೆ", "ಹೊರಟಿದ್ದೇನೆ"
+      if (/accept|on\s*the\s*way|leaving|heading|स्वीकार|रास्ते\s*में|निकल\s*गया|ಸ್ವೀಕರಿಸಿ|ದಾರಿಯಲ್ಲಿದ್ದೇನೆ|ಹೊರಟಿದ್ದೇನೆ/i.test(text)) {
+        if (typeof acceptBooking === 'function' && currentBooking) {
+          acceptBooking();
+        } else {
+          updateBookingStatus("worker_on_way");
+        }
+
+        let ack = "Job accepted! Status updated to On The Way.";
+        if (lang === "hi-IN") ack = "जॉब स्वीकार की गई। स्टेटस: रास्ते में हैं!";
+        else if (lang === "kn-IN") ack = "ಕೆಲಸ ಸ್ವೀಕರಿಸಲಾಗಿದೆ! ಸ್ಥಿತಿ: ದಾರಿಯಲ್ಲಿದ್ದಾರೆ.";
+
+        showMechanicVoiceFeedback("🚗 " + ack);
+        if (window.Voice) Voice.say(ack);
+        return;
+      }
+
+      // 4. Booking Confirmed
+      if (/booking\s*confirm|confirmed|कन्फर्म|ಖಚಿತ/i.test(text)) {
+        updateBookingStatus("booking_confirmed");
+        let ack = "Status updated to booking confirmed.";
+        showMechanicVoiceFeedback("📋 " + ack);
+        if (window.Voice) Voice.say(ack);
+        return;
+      }
+
+      // Unrecognized
+      let help = "Command not recognized. Say: 'Reached location', 'Starting work', or 'Work completed'.";
+      if (lang === "hi-IN") help = "कमांड समझ नहीं आई। बोलें: 'पहुंच गया', 'काम शुरू', या 'काम खत्म'।";
+      else if (lang === "kn-IN") help = "ಕಮಾಂಡ್ ಅರ್ಥವಾಗಲಿಲ್ಲ. 'ತಲುಪಿದ್ದೇನೆ', 'ಕೆಲಸ ಶುರು', ಅಥವಾ 'ಕೆಲಸ ಮುಗಿಯಿತು' ಎಂದು ಹೇಳಿ.";
+
+      showMechanicVoiceFeedback("⚠️ " + help);
+      if (window.Voice) Voice.say(help);
+    }
+
+    // Connect to global Voice Assistant
+    function setupVoiceAssistant() {
+      if (window.Voice) {
+        Voice.setHandler(handleMechanicVoiceCommand);
+      }
+    }
+    if (window.Voice) setupVoiceAssistant();
+    else window.addEventListener('DOMContentLoaded', setupVoiceAssistant);
+  </script>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="voice.js"></script>
+</body>
+</html>

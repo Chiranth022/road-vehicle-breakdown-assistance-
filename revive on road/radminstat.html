@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Statistics - Revive OnRoad Admin</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1c6e6a, #2e9e8c, #63c1a9);
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 240px;
+      background-color: #01405d;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+
+    .sidebar a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar a:hover {
+      background-color: #026c94;
+    }
+
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .topbar {
+      background-color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #01405d;
+    }
+
+    .chart-container {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 600px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      position: relative;
+      top: 130px;
+      left: 37px;
+    }
+
+     .chart-container1 {
+      background-color: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 550px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      position: relative;
+      bottom: 430px;
+      left: 750px;
+    }
+
+
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Revive Admin</h2>
+    <a href="radminoverview.html"><i class="fas fa-chart-pie"></i>Overview</a>
+    <a href="radmingarage.html"><i class="fas fa-warehouse"></i> Garage Registrations</a>
+    <a href="radminbookings.html"><i class="fas fa-car"></i> Live Bookings</a>
+    <a href="radmincomplaints.html"><i class="fas fa-exclamation-circle"></i>Complaints</a>
+    <a href="radminreviews.html"><i class="fas fa-star"></i> Feedback & Ratings</a>
+    <a href="radminstat.html"><i class="fas fa-chart-line"></i> Service Statistics</a>
+    <a href="radminlogin.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Service Statistics</h1>
+      <i class="fas fa-chart-bar fa-2x" style="color: #01405d;"></i>
+    </div>
+
+    <div class="chart-container">
+      <h3 style="color:#01405d;">Service Usage (Bar Chart)</h3>
+      <canvas id="barChart"></canvas>
+    </div>
+
+    <div class="chart-container1">
+      <h3 style="color:#01405d;">Service Distribution (Pie Chart)</h3>
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const serviceData = {
+      labels: ["Repair", "Fuel Delivery", "Tyre Replacement", "Jump Start", "Car Wash", "Towing", "EV Check", "Spare Key"],
+      values: [80, 35, 50, 25, 40, 20, 15, 10]
+    };
+
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: serviceData.labels,
+        datasets: [{
+          label: 'Service Count',
+          data: serviceData.values,
+          backgroundColor: '#007bff'
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: serviceData.labels,
+        datasets: [{
+          data: serviceData.values,
+          backgroundColor: [
+            '#4dc9f6', '#f67019', '#f53794', '#537bc4',
+            '#acc236', '#166a8f', '#00a950', '#58595b'
+          ]
+        }]
+      },
+      options: {
+        responsive: true
+      }
+    });
+  </script>
+</body>
+</html>

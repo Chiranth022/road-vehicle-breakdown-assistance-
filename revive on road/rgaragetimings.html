@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garage Registration - Operational Info</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 10px;
+      background-color: #c4f1fd;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      background: #01405d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      max-width: 700px;
+      width: 100%;
+      color: white;
+    }
+
+    .card h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #00c3ff;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: #dff6fc;
+      font-size: 1rem;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="time"],
+    .form-group input[type="number"] {
+      width: 100%;
+      padding: 8px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #00c3ff;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .yesno-group {
+      display: flex;
+      gap: 20px;
+      margin-top: 6px;
+    }
+
+    .yesno-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .yesno-group input[type="radio"] {
+      accent-color: #00c3ff;
+      transform: scale(1.2);
+    }
+
+    .next-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background-color: #00aaff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin-top: 25px;
+    }
+
+    .next-btn:hover {
+      background-color: #008ecc;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Operational Info</h2>
+
+    <div class="form-group">
+      <label>Opening Time</label>
+      <input type="time" id="openingTime">
+    </div>
+
+    <div class="form-group">
+      <label>Closing Time</label>
+      <input type="time" id="closingTime">
+    </div>
+
+    <div class="form-group">
+      <label>Working Days (e.g., Mon–Sat)</label>
+      <input type="text" id="workingDays" placeholder="e.g., Mon–Sat">
+    </div>
+
+    <div class="form-group">
+      <label>On-site Service Availability</label>
+      <div class="yesno-group">
+        <label><input type="radio" name="onsite" value="Yes"> Yes</label>
+        <label><input type="radio" name="onsite" value="No"> No</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Emergency 24x7 Support</label>
+      <div class="yesno-group">
+        <label><input type="radio" name="emergency" value="Yes"> Yes</label>
+        <label><input type="radio" name="emergency" value="No"> No</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Number of Mechanics Available</label>
+      <input type="number" id="mechanicCount" min="1">
+    </div>
+
+    <div class="form-group">
+      <label>Self Pickup/Drop Facility</label>
+      <div class="yesno-group">
+        <label><input type="radio" name="pickupdrop" value="Yes"> Yes</label>
+        <label><input type="radio" name="pickupdrop" value="No"> No</label>
+      </div>
+    </div>
+
+    <button class="next-btn" onclick="saveOperationalInfo()">Next</button>
+  </div>
+
+  <script>
+    function saveOperationalInfo() {
+      const info = {
+        openingTime: document.getElementById("openingTime").value,
+        closingTime: document.getElementById("closingTime").value,
+        workingDays: document.getElementById("workingDays").value,
+        onsiteService: document.querySelector('input[name="onsite"]:checked')?.value || '',
+        emergencySupport: document.querySelector('input[name="emergency"]:checked')?.value || '',
+        mechanicCount: document.getElementById("mechanicCount").value,
+        pickupDrop: document.querySelector('input[name="pickupdrop"]:checked')?.value || ''
+      };
+
+      localStorage.setItem("garageOperationalInfo", JSON.stringify(info));
+      alert("✅ Operational Info saved!");
+      window.location.href = "rgaragepricing.html"; // Go to next page
+    }
+  </script>
+</body>
+</html>

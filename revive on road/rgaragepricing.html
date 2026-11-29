@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garage Registration - Page 5: Pricing Info</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #c4f1fd;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #01405d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      max-width: 700px;
+      width: 90%;
+      color: white;
+      margin: 40px 0;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #00d4ff;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 5px;
+      border: none;
+      border-bottom: 2px solid #00aaff;
+      background-color: transparent;
+      color: white;
+      font-size: 1rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-bottom: 2px solid #00ffff;
+    }
+
+    .input-group select {
+      background-color: #01405d;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 12px;
+      background-color: #00aaff;
+      color: white;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0077aa;
+    }
+
+    /* Waiting Overlay */
+    .waiting-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 1.5rem;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #00aaff;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Pricing Info</h2>
+
+    <div class="input-group">
+      <label for="minCharge">Minimum Service Charge (₹)</label>
+      <input type="number" id="minCharge" placeholder="Enter minimum service charge">
+    </div>
+
+    <div class="input-group">
+      <label for="emergencyCharge">Emergency Service Extra Charge (₹)</label>
+      <input type="number" id="emergencyCharge" placeholder="Enter emergency surcharge">
+    </div>
+
+    <div class="input-group">
+      <label for="paymentModes">Accepted Payment Modes</label>
+      <select id="paymentModes">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Card">Card</option>
+        <option value="Wallet">Wallet</option>
+        <option value="Multiple">All of the above</option>
+      </select>
+    </div>
+
+    <button onclick="submitPricing()">Submit & Finish</button>
+  </div>
+
+  <!-- Waiting for Admin Approval -->
+  <div class="waiting-overlay" id="waitingOverlay">
+    <div>
+      <div class="spinner"></div>
+      <p>⏳ Waiting for admin approval...<br>Please wait.</p>
+    </div>
+  </div>
+
+  <script>
+    function submitPricing() {
+      const minCharge = document.getElementById("minCharge").value;
+      const emergencyCharge = document.getElementById("emergencyCharge").value;
+      const paymentModes = document.getElementById("paymentModes").value;
+
+      const pricingInfo = {
+        minCharge,
+        emergencyCharge,
+        paymentModes
+      };
+        const basic = JSON.parse(localStorage.getItem("garage_basic_details")) || {};
+      const docs = JSON.parse(localStorage.getItem("garage_documents")) || {};
+
+      const garageInfo = JSON.parse(localStorage.getItem("garageInfo")) || {};
+
+      const fullGarage = {
+        garageName: basic.garageName,
+    ownerName: basic.ownerName,
+    contact: basic.contactNumber,
+    email: basic.email,
+    fullAddress: basic.fullAddress,
+    gpsLocation: basic.gpsLocation,
+    alternateNumber: basic.alternateNumber,
+    ...pricingInfo,
+    status: "pending"
+      };
+
+      let pendingGarages = JSON.parse(localStorage.getItem("pendingGarages")) || [];
+      pendingGarages.push(fullGarage);
+      localStorage.setItem("pendingGarages", JSON.stringify(pendingGarages));
+
+      // Show loading animation
+      document.querySelector(".card").style.display = "none";
+      document.getElementById("waitingOverlay").style.display = "flex";
+    }
+
+     setInterval(() => {
+    const approved = JSON.parse(localStorage.getItem("approvedGarageForMap"));
+    const currentGarage = JSON.parse(localStorage.getItem("garage_basic_details"));
+
+    if (
+      approved &&
+      currentGarage &&
+      approved.contact === currentGarage.contactNumber && // Match by contact
+      approved.status === "approved"
+    ) {
+      // Stop waiting animation
+      document.getElementById("waitingOverlay").style.display = "none";
+
+      // Redirect to garage map dashboard
+      window.location.href = "rgaragemap.html";
+    }
+  }, 2000);
+  </script>
+
+</body>
+</html>

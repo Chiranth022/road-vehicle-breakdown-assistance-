@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revive onRoad - Multilingual Intent Parser Test</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f0f4f8;
+      color: #333;
+      padding: 30px 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: #01405d;
+      color: white;
+      padding: 25px 30px;
+      border-radius: 14px;
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-tag {
+      background: #FFD700;
+      color: #01405d;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .engine-status {
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.1);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .custom-tester {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 30px;
+    }
+
+    .custom-tester h3 {
+      color: #00537A;
+      margin-bottom: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-row input:focus {
+      border-color: #00aaff;
+    }
+
+    .btn-parse {
+      background: #00537A;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+
+    .btn-parse:hover {
+      background: #003a56;
+    }
+
+    .btn-run-all {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-run-all:hover {
+      background: #218838;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 18px 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-left: 5px solid #cbd5e1;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card.matched {
+      border-left-color: #28a745;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .sentence-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .lang-badge {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .lang-en { background: #dbeafe; color: #1e40af; }
+    .lang-hi { background: #ffedd5; color: #c2410c; }
+    .lang-kn { background: #fef3c7; color: #92400e; }
+    .lang-hinglish { background: #f3e8ff; color: #6b21a8; }
+
+    .test-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-test-single {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-test-single:hover {
+      background: #cbd5e1;
+    }
+
+    /* Parsed output tags */
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .chip strong {
+      color: #0f172a;
+    }
+
+    .chip.highlight {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .chip.service-chip {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fef08a;
+      font-weight: 600;
+    }
+
+    .json-output {
+      margin-top: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      display: none;
+    }
+    .json-output.visible {
+      display: block;
+    }
+
+    .nav-back {
+      margin-top: 25px;
+      display: inline-block;
+      color: #00537A;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .nav-back:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Revive onRoad <span class="header-tag">Intent Parser</span></h1>
+        <p>Multilingual Slot-Filling & Intent Normalization (English, Hindi, Kannada)</p>
+      </div>
+      <div class="engine-status" id="engineStatus">
+        Engine: <strong>Fast Rule Parser</strong> (LLM Offline / Optional)
+      </div>
+    </header>
+
+    <!-- Custom sentence tester -->
+    <div class="custom-tester">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>Try Any Spoken Sentence</h3>
+        <button class="btn-run-all" onclick="runAllTests()">Run All 15 Tests</button>
+      </div>
+      <p style="color:#64748b; font-size:0.9rem; margin-bottom:12px;">
+        Type or click the floating microphone at bottom-right to speak in English, Hindi, or Kannada:
+      </p>
+      <div class="input-row">
+        <input type="text" id="customInput" placeholder="e.g. Meri Swift ka tyre puncture ho gaya hai, number KA 04 ME 1234, petrol car" />
+        <button class="btn-parse" onclick="testCustom()">Parse Intent</button>
+      </div>
+      <div id="customResult"></div>
+    </div>
+
+    <h2 style="color: #00537A; margin-bottom: 16px;">15 Benchmark Test Cases</h2>
+    <div class="results-grid" id="testGrid"></div>
+
+    <p><a class="nav-back" href="reviveonroad.html">&larr; Return to Revive onRoad Home</a></p>
+  </div>
+
+  <!-- Scripts -->
+  <script src="config.js"></script>
+  <script src="intent.js"></script>
+  <script src="voice.js"></script>
+
+  <script>
+    const SAMPLE_SENTENCES = [
+      {
+        id: 1,
+        lang: "en",
+        langLabel: "English",
+        text: "My Maruti Swift battery is completely dead, car number KA 01 AB 1234, it is a petrol car."
+      },
+      {
+        id: 2,
+        lang: "en",
+        langLabel: "English",
+        text: "I have a flat tyre on my Hyundai Creta, KA 04 ME 9999, diesel."
+      },
+      {
+        id: 3,
+        lang: "en",
+        langLabel: "English",
+        text: "Please send a tow truck urgently, my Tata Nexon broke down, KA 05 XY 5678."
+      },
+      {
+        id: 4,
+        lang: "en",
+        langLabel: "English",
+        text: "Locked my keys inside the car, need lockout assistance, Honda City KA 03 CD 4321, petrol."
+      },
+      {
+        id: 5,
+        lang: "en",
+        langLabel: "English",
+        text: "Car ran out of petrol on the highway, need fuel delivery for my Toyota Innova KA 02 MN 7777."
+      },
+      {
+        id: 6,
+        lang: "hi",
+        langLabel: "Hindi",
+        text: "मेरी स्विफ्ट गाड़ी की बैटरी खत्म हो गई है, नंबर केए 09 एबी बारह चौंतीस, पेट्रोल गाड़ी है।"
+      },
+      {
+        id: 7,
+        lang: "hi",
+        langLabel: "Hindi",
+        text: "गाड़ी का टायर पंक्चर हो गया है, क्रेटा कार, केए 04 एमई 9999, डीजल, जल्दी मैकेनिक भेजो।"
+      },
+      {
+        id: 8,
+        lang: "hi",
+        langLabel: "Hindi",
+        text: "पेट्रोल खत्म हो गया है रास्ते में, टोयोटा इनोवा, केए 02 एमएन 7777, पेट्रोल चाहिए।"
+      },
+      {
+        id: 9,
+        lang: "hi",
+        langLabel: "Hindi",
+        text: "चाबी कार के अंदर छूट गई है, होंडा सिटी, लॉक खुलवाना है, केए 03 सीडी 4321।"
+      },
+      {
+        id: 10,
+        lang: "hi",
+        langLabel: "Hindi",
+        text: "गाड़ी स्टार्ट नहीं हो रही बीच रास्ते में, टोइंग चाहिए, टाटा नेक्सन, केए 05 एक्सवाई 5678।"
+      },
+      {
+        id: 11,
+        lang: "kn",
+        langLabel: "Kannada",
+        text: "ನನ್ನ ಮಾರುತಿ ಸ್ವಿಫ್ಟ್ ಕಾರಿನ ಬ್ಯಾಟರಿ ಡೌನ್ ಆಗಿದೆ, ನಂಬರ್ KA 01 AB 1234, ಪೆಟ್ರೋಲ್ ಗಾಡಿ."
+      },
+      {
+        id: 12,
+        lang: "kn",
+        langLabel: "Kannada",
+        text: "ಟೈರ್ ಪಂಕ್ಚರ್ ಆಗಿದೆ, ಹ್ಯುಂಡೈ ಕ್ರೆಟಾ, ಡೀಸೆಲ್, ತುರ್ತು ಸರ್ವೀಸ್ ಬೇಕು, KA 04 ME 9999."
+      },
+      {
+        id: 13,
+        lang: "kn",
+        langLabel: "Kannada",
+        text: "ಪೆಟ್ರೋಲ್ ಖಾಲಿ ಆಗಿದೆ, ಟೊಯೋಟಾ ಇನ್ನೋವಾ, KA 02 MN 7777, ಪೆಟ್ರೋಲ್ ಡೆಲಿವರಿ ಬೇಕು."
+      },
+      {
+        id: 14,
+        lang: "hinglish",
+        langLabel: "Hinglish",
+        text: "Bhai car puncture ho gaya hai, stepney bhi nahi hai, book nearest garage for quick service."
+      },
+      {
+        id: 15,
+        lang: "hinglish",
+        langLabel: "Confirm",
+        text: "Haan speed garage ko confirm karo, quick service chahiye."
+      }
+    ];
+
+    function renderCards() {
+      const grid = document.getElementById("testGrid");
+      grid.innerHTML = "";
+
+      SAMPLE_SENTENCES.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${item.id}`;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="sentence-text">#${item.id}. "${item.text}"</div>
+            <span class="lang-badge lang-${item.lang}">${item.langLabel}</span>
+          </div>
+          <div class="test-actions">
+            <button class="btn-test-single" onclick="runSingleTest(${item.id})">Parse Now</button>
+          </div>
+          <div class="chips-container" id="chips-${item.id}"></div>
+          <pre class="json-output" id="json-${item.id}"></pre>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderChips(containerId, jsonId, result) {
+      const container = document.getElementById(containerId);
+      const jsonBox = document.getElementById(jsonId);
+
+      container.innerHTML = `
+        <span class="chip service-chip"><strong>Service:</strong> ${result.service || 'null'}</span>
+        <span class="chip highlight"><strong>Brand:</strong> ${result.brand || 'null'}</span>
+        <span class="chip highlight"><strong>Model:</strong> ${result.model || 'null'}</span>
+        <span class="chip highlight"><strong>Plate:</strong> ${result.vehicleNumber || 'null'}</span>
+        <span class="chip highlight"><strong>Fuel:</strong> ${result.fuel || 'null'}</span>
+        <span class="chip"><strong>Garage:</strong> ${result.garagePreference || 'null'}</span>
+        <span class="chip"><strong>Type:</strong> ${result.bookingType || 'null'}</span>
+        <span class="chip"><strong>Confirm:</strong> ${result.confirm !== null ? result.confirm : 'null'}</span>
+      `;
+
+      jsonBox.textContent = JSON.stringify(result, null, 2);
+      jsonBox.classList.add("visible");
+    }
+
+    async function runSingleTest(id) {
+      const item = SAMPLE_SENTENCES.find(s => s.id === id);
+      if (!item) return;
+
+      const result = await IntentParser.parse(item.text);
+      const card = document.getElementById(`card-${id}`);
+      card.classList.add("matched");
+
+      renderChips(`chips-${id}`, `json-${id}`, result);
+    }
+
+    async function runAllTests() {
+      for (const item of SAMPLE_SENTENCES) {
+        await runSingleTest(item.id);
+      }
+    }
+
+    async function testCustom() {
+      const input = document.getElementById("customInput").value.trim();
+      if (!input) return;
+
+      const result = await IntentParser.parse(input);
+      const resContainer = document.getElementById("customResult");
+      resContainer.innerHTML = `
+        <div style="margin-top: 15px;">
+          <div class="chips-container" id="custom-chips"></div>
+          <pre class="json-output visible" id="custom-json"></pre>
+        </div>
+      `;
+
+      renderChips("custom-chips", "custom-json", result);
+    }
+
+    // Check LLM status
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCards();
+
+      const endpoint = window.REVIVE_CONFIG && window.REVIVE_CONFIG.LLM_ENDPOINT;
+      const statusEl = document.getElementById("engineStatus");
+      if (endpoint) {
+        statusEl.innerHTML = `Engine: <strong>Hybrid (Rules + LLM Proxy at ${endpoint})</strong>`;
+      } else {
+        statusEl.innerHTML = `Engine: <strong>Fast Local Rule Parser</strong> (Zero Network Overhead)`;
+      }
+
+      // Automatically run all 15 tests on page load for immediate verification!
+      runAllTests();
+    });
+  </script>
+</body>
+</html>

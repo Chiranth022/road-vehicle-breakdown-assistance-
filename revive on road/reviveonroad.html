@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revive onRoad</title>
+   <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    body, html {
+      height: 100%;
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)) ,url('background\ main\ page.jpg') no-repeat center center/cover;
+      position: relative;
+      overflow: hidden;
+    }
+
+
+
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      z-index: -1;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1em 2em;
+      /* background: rgba(0, 0, 0,0.1); */
+      color: white;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 10;
+      /* backdrop-filter: blur(5px); */
+      transition: background-color 0.3s ease;
+    }
+
+    .logo {
+        position: relative;
+        left: 100px;
+        top: 15px;
+        filter: contrast(1);
+    }
+
+    .nav-links {
+         position: relative;
+         right: 200px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      margin-left: 5.7em;
+      font-weight: 900;
+      position: relative;
+      transition: color 0.3s;
+      font-size:large;
+      letter-spacing: 0.1rem;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      background: #FFD700;
+      left: 0;
+      bottom: -5px;
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links a:hover {
+      color: #FFD700;
+    }
+
+    .slider-container {
+      position: relative;
+      width: 100%;
+      margin: 5em auto;
+      height: 100%; 
+      overflow: hidden;
+    }
+
+    .slide {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: all 2s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    .service1 {
+      padding: 1.5em;
+      border-radius: 10px;
+      text-align: left;
+      /* flex-direction: row; */
+      /* backdrop-filter: blur(10px); */
+      color: white;
+      animation: slideout 2s ease;
+      position: relative;
+      margin-left: 100px;
+      top: -80px;
+      left: -250px;
+    }
+
+    
+    .service2 {
+      /* width: 250px;
+      background: rgba(255, 255, 255, 0.1); */
+      padding: 1.5em;
+      border-radius: 10px;
+      text-align: left;
+      /* flex-direction: row-reverse; */
+      /* backdrop-filter: blur(10px); */
+      color: white;
+      animation: slideIn 2s ease;
+      position: relative;
+      bottom: -150px;
+      right: -150px;
+    }
+
+    
+
+    .simg {
+        height: 300px;
+        width: 450px;
+        opacity: 0.8;
+        border-radius: 20px;
+    }
+
+    .info1 {
+      position: relative;
+      bottom: 232px;
+      left: 470px;
+    }
+
+    .info2 {
+      position: relative;
+      bottom: 232px;
+      right: 470px;
+    }
+
+    .get-started {
+      display: flex;
+      justify-content: center;
+      position: relative;
+      top: -300px;
+      right: 200px;
+    }
+
+    .get-started button {
+      padding: 1em 2em;
+      font-size: 1.2em;
+      background-color: transparent;
+      border: 2px solid gray;
+      border-radius: 10px;
+      color: whitesmoke;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .get-started button:hover {
+      background-color: #e6c200;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+     @keyframes slideout {
+      from {
+        transform: translateX(-100px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo"><img src="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png" style="width: 150px; height: 150px"; alt=""></div>
+    <div class="nav-links">
+      <a href="reviveonroad.html">Home</a>
+      <a href="#">About Us</a>
+      <a href="reviveservice.html">Our Services</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </nav>
+
+  <div class="slider-container">
+    <div class="slide active">
+      <div class="service1">
+        <img class = "simg" src="vehicle repair.jpg" alt="Vehicle Repair">
+        <div class="info1">
+        <h1>Vehicle Repair</h1>
+        <p><h3>Our technicians will arrive at your location <br> and perform minor repairs <br> to get you back on your way</h3></p>
+        </div>
+      </div>
+      <div class="service2">
+        <img class = "simg" src="fuel.webp" alt="Fuel Delivery">
+        <div class="info2">
+        <h1>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Fuel Delivery</h1>
+        <p><h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;We can reach you at any location <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to deliver Petrol/Diesel so you can make it <br> 
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;to the nearest fuel station to refill</h3></p>
+        </div>
+      </div>
+    </div>
+    <div class="slide">
+      <div class="service1">
+        <img class = "simg" src="tyre replacement.jpg" alt="Tyre Replacement">
+        <div class="info1">
+        <h1>Tyre Replacement</h1>
+        <p><h3>We will assist you <br> repair or replace your tyre with a spare <br> to keep your wheels rolling</h3></p>
+        </div>
+      </div>
+      <div class="service2">
+        <img class = "simg" src="car washing.jpg" alt="Doorstep Washing">
+        <div class="info2">
+        <h1>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Doorstep Car Washing</h1>
+        <p><h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Our dedicated care person will assist <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+               in various types of washing <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;depending on your needs</h3></p>
+        </div>
+      </div>
+    </div>
+    <div class="slide">
+      <div class="service1">
+        <img class = "simg" src="vehicle performance.jpg" alt="EV Charging">
+        <div class="info1">
+        <h1>Vehicle Performance</h1>
+        <p><h3>We will send a technician to pre-inspect <br> the vehicle cross-checking against more than 30 criteria <br> for your peace of mind</h3></p>
+        </div>
+      </div>
+      <div class="service2">
+        <img class = "simg" src="towing service.jpg" alt="Crane Services">
+        <div class="info2">
+        <h1>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Towing Services</h1>
+        <p><h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          we will do the needful through <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;our wide range of towing services <br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; relevant to your vehicle type</h3></p>
+        </div>
+      </div>
+    </div>
+    <div class="slide">
+      <div class="service1">
+        <img class = "simg" src="battery jump start.jpg" alt="Battery Jump Start">
+        <div class="info1">
+        <h1>Battery Jump Start</h1>
+        <p><h3>Our technicians will reach you at any location <br> and jump-start your vehicle</h3></p>
+        </div>
+      </div>
+      <div class="service2">
+        <img class = "simg" src="spare key.jpg" alt="Diagnostics">
+        <div class="info2">
+        <h1>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Spare key</h1>
+        <p><h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Our dedicated care persons will arrange <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;for your keys to be remade <br> 
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;using professional and reliable methods</h3></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="get-started" style="display:flex; gap:18px; align-items:center; justify-content:center; flex-wrap:wrap;">
+    <button onclick="window.location.href='revivelogin.html'">Get Started</button>
+    <button class="sos-emergency-btn" onclick="EmergencySOS.start()">🚨 Speak Now – Emergency</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+
+    function showNextSlide() {
+      slides[current].classList.remove('active');
+      current = (current + 1) % slides.length;
+      slides[current].classList.add('active');
+    }
+
+    setInterval(showNextSlide, 3000);
+  </script>
+  <script src="config.js"></script>
+  <script src="intent.js"></script>
+  <script src="i18n.js"></script>
+  <script src="emergency-sos.js"></script>
+  <script src="voice.js"></script>
+</body>
+</html>

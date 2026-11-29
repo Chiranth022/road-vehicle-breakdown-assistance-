@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Revive OnRoad</title>
+  <link rel="icon" href="WhatsApp_Image_2025-06-16_at_11.03.35_PM-removebg-preview.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #1c6e6a, #2e9e8c, #63c1a9);
+
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background-color: #01405d;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+
+    .sidebar a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar a:hover {
+      background-color: #026c94;
+    }
+
+    /* Main Area */
+    .main {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .topbar {
+      background-color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #01405d;
+    }
+
+    .main-card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .main-card img {
+      max-width: 180px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+    }
+
+    .main-card h2 {
+      color: #01405d;
+      margin-bottom: 10px;
+    }
+
+    .main-card p {
+      color: #444;
+      font-size: 16px;
+    }
+
+    .image img {
+      width: 1400px;
+      position: relative;
+      top: 80px;
+      left: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Revive Admin</h2>
+    <a href="radminoverview.html"><i class="fas fa-chart-pie"></i>Overview</a>
+    <a href="radmingarage.html"><i class="fas fa-warehouse"></i> Garage Registrations</a>
+    <a href="radminbookings.html"><i class="fas fa-car"></i> Live Bookings</a>
+    <a href="radmincomplaints.html"><i class="fas fa-exclamation-circle"></i>Complaints</a>
+    <a href="radminreviews.html"><i class="fas fa-star"></i> Feedback & Ratings</a>
+    <a href="radminstat.html"><i class="fas fa-chart-line"></i> Service Statistics</a>
+    <a href="radminlogin.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Admin Dashboard</h1>
+      <i class="fas fa-user-shield fa-2x" style="color: #01405d;"></i>
+    </div>
+
+    <div class="main-card">
+      <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Admin Welcome Image" />
+      <h2>Welcome, Admin!</h2>
+      <p>Track garage registrations, manage live bookings, and monitor service stats all from one place.</p>
+    </div>
+    <div class="image">
+      <img src="wave.png" alt="">
+    </div>
+  </div>
+
+</body>
+</html>
